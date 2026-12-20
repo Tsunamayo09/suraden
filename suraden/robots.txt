@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# 記事のひな形（template.html）は検索に載らないようにブロック
+Disallow: /articles/template.html
+
+Sitemap: https://suraden.pages.dev/sitemap.xml
