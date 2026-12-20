@@ -82,25 +82,26 @@ a {
     margin-right: auto;
 }
 
-.header-search {
-    width: 210px;
-    flex-shrink: 1;
+.header-search-btn {
+    width: 200px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-body);
+    color: var(--text-sub);
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s;
 }
 
-    .header-search input {
-        width: 100%;
-        height: 34px;
-        padding: 0 10px;
-        border-radius: var(--radius);
-        border: 1px solid var(--border-color);
-        background-color: var(--bg-body);
-        color: var(--text-main);
-        font-size: 0.84rem;
+    .header-search-btn:hover {
+        background-color: var(--hover-subtle);
     }
-
-        .header-search input:focus {
-            outline: 1px solid var(--text-main);
-        }
 
 .header-actions {
     display: flex;
@@ -141,7 +142,7 @@ a {
         font-size: 0.88rem;
     }
 
-    .header-search {
+    .header-search-btn {
         width: auto;
         flex: 1;
         min-width: 80px;
@@ -410,9 +411,18 @@ a {
 
 .article-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 3px;
+    justify-content: flex-start; /* 両端揃えをやめて左から順に並べる */
+    gap: 5px; /* タグ同士の隙間 */
+    margin-bottom: 6px;
+}
+
+/* ★複数のタグを横にきれいに並べる枠 */
+.article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
 }
 
 .article-tag {
@@ -420,8 +430,16 @@ a {
     font-weight: 700;
     color: var(--text-main);
     background-color: var(--bg-subtle);
-    padding: 1px 6px;
+    padding: 2px 6px;
     border-radius: 2px;
+    white-space: nowrap;
+}
+
+.article-date {
+    margin-left: auto; /* ★これで日付だけが常に右端に寄ります */
+    font-size: 0.72rem;
+    color: var(--text-sub);
+    white-space: nowrap;
 }
 
 .article-date {
@@ -502,9 +520,11 @@ a {
 
 .entry-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
+    justify-content: flex-start; /* 両端揃えをやめて左から順に並べる */
+    gap: 5px; /* タグ同士の隙間 */
+    margin-bottom: 6px;
 }
 
 .entry-title {
@@ -735,3 +755,213 @@ a {
     .inline-related-link:hover {
         background-color: var(--hover-surface);
     }
+
+/* ===== コメント欄・掲示板用スタイル ===== */
+.comment-form {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .comment-form input,
+    .comment-form textarea {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-body);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.85rem;
+        resize: vertical;
+    }
+
+        .comment-form input:focus,
+        .comment-form textarea:focus {
+            outline: 1px solid var(--text-main);
+        }
+
+.comment-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.comment-error {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+}
+
+.comment-item {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+    .comment-item:last-child {
+        border-bottom: none;
+    }
+
+.comment-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+}
+
+.comment-author {
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.comment-text {
+    font-size: 0.85rem;
+    white-space: pre-wrap; /* 改行をそのまま表示 */
+    word-break: break-word;
+}
+
+.comment-empty {
+    padding: 20px;
+    text-align: center;
+    font-size: 0.84rem;
+    color: var(--text-sub);
+}
+
+/* ===== 上から降りてくる検索パネル（上3/4） ===== */
+.search-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 110;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+    .search-overlay.open {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+.search-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 75vh; /* 画面の上3/4 */
+    background-color: var(--bg-body);
+    border-bottom: 1px solid var(--border-color);
+    z-index: 120;
+    transform: translateY(-100%);
+    transition: transform 0.22s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+    .search-drawer.open {
+        transform: translateY(0);
+    }
+
+.search-drawer-inner {
+    max-width: 740px;
+    width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    padding: 12px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+@media (max-width: 520px) {
+    .search-drawer-inner {
+        padding: 10px 10px 14px;
+    }
+}
+
+.search-drawer-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.search-drawer-input-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+    .search-drawer-input-wrap svg {
+        position: absolute;
+        left: 10px;
+        color: var(--text-sub);
+        pointer-events: none;
+    }
+
+    .search-drawer-input-wrap input {
+        width: 100%;
+        height: 38px;
+        padding: 0 12px 0 32px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
+        color: var(--text-main);
+        font-size: 0.9rem;
+    }
+
+        .search-drawer-input-wrap input:focus {
+            outline: 1px solid var(--text-main);
+        }
+
+.search-drawer-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.tag-btn {
+    background-color: var(--bg-subtle);
+    color: var(--text-main);
+    border: none;
+    padding: 4px 10px;
+    border-radius: var(--radius);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+    .tag-btn:hover {
+        background-color: var(--hover-subtle);
+    }
+
+    .tag-btn.active {
+        background-color: var(--btn-dark-bg);
+        color: var(--btn-dark-text);
+    }
+
+        .tag-btn.active:hover {
+            background-color: var(--hover-dark);
+        }
+
+.drawer-count {
+    margin-left: auto;
+    font-size: 0.74rem;
+    color: var(--text-sub);
+}
+
+.drawer-result-list {
+    flex: 1;
+    overflow-y: auto; /* 結果が多くてもパネル内で縦スクロール */
+}
