@@ -1,0 +1,189 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>スライム伝説攻略</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- 固定ヘッダー -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="#" class="logo">スライム伝説攻略</a>
+
+            <!-- 中央やや右に配置した検索欄 -->
+            <div class="header-search">
+                <input type="text" id="headerSearchInput" placeholder="記事を検索..." aria-label="記事を検索" />
+            </div>
+
+            <div class="header-actions">
+                <button id="themeToggleBtn" class="header-btn" aria-label="テーマ切替" title="ダークモード切替">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button id="openSidebarBtn" class="header-btn menu-btn" aria-label="メニューを開く">メニュー</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 右側サイドバー（ドロワー） -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+        <div class="sidebar-header">
+            <span class="sidebar-title">メニュー</span>
+            <button id="closeSidebarBtn" class="header-btn" aria-label="閉じる">✕</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-label">ページ内移動</p>
+            <a href="#sec-coupon" class="sidebar-link">有効なクーポンコード</a>
+            <a href="#sec-tools" class="sidebar-link">お役立ちツール</a>
+            <a href="#sec-articles" class="sidebar-link">代表的な記事</a>
+
+            <p class="nav-label">攻略データ</p>
+            <a href="#" class="sidebar-link">最強スライムTier表</a>
+            <a href="#" class="sidebar-link">鳥・昆虫ビルド解説</a>
+            <a href="#" class="sidebar-link">特性おすすめ構成</a>
+        </nav>
+    </aside>
+
+    <!-- メインコンテンツ（1カラム） -->
+    <main class="container">
+
+        <!-- 1. カテゴリグリッド（ヘッダーにくっつく位置・見出しなし） -->
+        <section id="sec-category" class="category-section">
+            <div class="category-grid">
+                <a href="index.html" class="category-cell">トップ</a>
+                <a href="articles/main/formation_list.html" class="category-cell">編成一覧</a>
+                <a href="#" class="category-cell">仲間</a>
+                <a href="articles/arena/arena_top.html" class="category-cell">アリーナ</a>
+                <a href="articles/space_invasion/space_invasion_top.html" class="category-cell">宇宙侵攻</a>
+                <a href="#" class="category-cell">ダンジョン</a>
+            </div>
+        </section>
+
+        <div class="content-body">
+            <!-- 2. クーポンコード一覧 -->
+            <section id="sec-coupon" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">有効なクーポンコード</h2>
+                    <span class="section-note">サンプル表示</span>
+                </div>
+                <div class="list-box">
+                    <div class="coupon-row">
+                        <div class="coupon-info">
+                            <code class="coupon-code">SAMPLE_SLIME_01</code>
+                            <p class="coupon-reward">報酬：ジェム ×1,000</p>
+                        </div>
+                        <button class="copy-btn" data-code="SAMPLE_SLIME_01">コピー</button>
+                    </div>
+
+                    <div class="coupon-row">
+                        <div class="coupon-info">
+                            <code class="coupon-code">WELCOME_2025</code>
+                            <p class="coupon-reward">報酬：召喚チケット ×5</p>
+                        </div>
+                        <button class="copy-btn" data-code="WELCOME_2025">コピー</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. お役立ちツール -->
+            <section id="sec-tools" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">お役立ちツール</h2>
+                </div>
+                <div class="list-box">
+                    <a href="#" class="tool-row">
+                        <div class="tool-body">
+                            <h3 class="tool-title">特性リロールシミュレーター</h3>
+                            <p class="tool-desc">SS攻撃力300%が出るまでの期待値・消費ポイントを計算</p>
+                        </div>
+                        <span class="row-arrow">→</span>
+                    </a>
+                    <a href="#" class="tool-row">
+                        <div class="tool-body">
+                            <h3 class="tool-title">ビルド火力・相性チェック</h3>
+                            <p class="tool-desc">手持ちのスライムと仲間から最適な遺物・宝物の組み合わせを提案</p>
+                        </div>
+                        <span class="row-arrow">→</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- 4. 代表的な記事一覧 -->
+            <section id="sec-articles" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">代表的な記事</h2>
+                    <span id="articleCount" class="section-note">6件表示</span>
+                </div>
+
+                <div class="list-box" id="articleList">
+                    <a href="#" class="article-card">
+                        <div class="article-meta">
+                            <span class="article-tag">Tier表</span>
+                            <span class="article-date">更新：今日</span>
+                        </div>
+                        <h3 class="article-title">【最新版】最強スライムランキング！SSランク評価と入手方法</h3>
+                    </a>
+
+                    <a href="#" class="article-card">
+                        <div class="article-meta">
+                            <span class="article-tag">ビルド</span>
+                            <span class="article-date">更新：2日前</span>
+                        </div>
+                        <h3 class="article-title">鳥ビルド・昆虫ビルドの組み方と移行タイミング解説</h3>
+                    </a>
+
+                    <a href="#" class="article-card">
+                        <div class="article-meta">
+                            <span class="article-tag">初心者</span>
+                            <span class="article-date">更新：3日前</span>
+                        </div>
+                        <h3 class="article-title">序盤の効率的な進め方！ジェムの使い道と優先ステータス</h3>
+                    </a>
+
+                    <a href="#" class="article-card">
+                        <div class="article-meta">
+                            <span class="article-tag">育成</span>
+                            <span class="article-date">更新：5日前</span>
+                        </div>
+                        <h3 class="article-title">特性ガチャの止め時とおすすめ構成</h3>
+                    </a>
+
+                    <a href="#" class="article-card">
+                        <div class="article-meta">
+                            <span class="article-tag">Tier表</span>
+                            <span class="article-date">更新：1週間前</span>
+                        </div>
+                        <h3 class="article-title">最強スキル・遺物組み合わせ一覧｜ボス戦・雑魚戦別</h3>
+                    </a>
+
+                    <a href="#" class="article-card">
+                        <div class="article-meta">
+                            <span class="article-tag">初心者</span>
+                            <span class="article-date">更新：1週間前</span>
+                        </div>
+                        <h3 class="article-title">無課金・微課金で強くなる！毎日やるべき日課リスト</h3>
+                    </a>
+                </div>
+
+                <p id="noResultsMsg" class="no-results hidden">該当する記事が見つかりませんでした。</p>
+            </section>
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <p>スライム伝説攻略（非公式ファンサイト）</p>
+    </footer>
+
+    <!-- コピー完了トースト通知 -->
+    <div id="toast" class="toast">コピーしました</div>
+
+    <script src="assets/js/script.js"></script>
+</body>
+</html>
