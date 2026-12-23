@@ -1,0 +1,498 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>編成一覧 | スライム伝説攻略</title>
+    <meta name="description" content="スライム伝説のメインステージで、一般的に使われる編成一覧です。">
+    <script>if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");</script>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+
+    <!-- 固定ヘッダー -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="../../index.html" class="logo">スライム伝説攻略</a>
+
+            <!-- 押すと上から検索パネルが降りてくるボタン -->
+            <button id="openSearchBtn" class="header-search-btn" aria-label="記事を検索">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>記事を検索...</span>
+            </button>
+
+            <div class="header-actions">
+                <button id="themeToggleBtn" class="header-btn" aria-label="テーマ切替" title="ダークモード切替">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button id="openSidebarBtn" class="header-btn menu-btn" aria-label="メニューを開く">メニュー</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 上から降りてくる検索パネル（上3/4） -->
+    <div id="searchOverlay" class="search-overlay"></div>
+    <div id="searchDrawer" class="search-drawer" aria-hidden="true">
+        <div class="search-drawer-inner">
+            <div class="search-drawer-top">
+                <div class="search-drawer-input-wrap">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="drawerSearchInput" placeholder="キーワードを入力（例：編成、アリーナ）" />
+                </div>
+                <button id="closeSearchBtn" class="header-btn" aria-label="検索を閉じる">✕</button>
+            </div>
+
+            <div class="search-drawer-tags" id="drawerTags">
+                <button class="tag-btn active" data-tag="all">すべて</button>pan>
+            </div>
+
+            <div id="drawerResultList" class="list-box drawer-result-list"></div>
+        </div>
+    </div>
+
+    <!-- 右側サイドバー -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+        <div class="sidebar-header">
+            <span class="sidebar-title">メニュー</span>
+            <button id="closeSidebarBtn" class="header-btn" aria-label="閉じる">✕</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-label">ホームへ移動</p>
+            <a href="../../index.html" class="sidebar-link">トップページ</a>
+            <a href="../../index.html#sec-coupon" class="sidebar-link">有効なクーポンコード</a>
+            <a href="../../index.html#sec-tools" class="sidebar-link">お役立ちツール</a>
+
+
+            <p class="nav-label">カテゴリ</p>
+            <a href="formation_list.html" class="sidebar-link">編成一覧</a>
+            <a href="../tools/tools_top.html" class="sidebar-link">便利ツール一覧</a>
+            <a href="../arena/arena_top.html" class="sidebar-link">アリーナ</a>
+            <a href="../space_invasion/space_invasion_top.html" class="sidebar-link">宇宙侵攻</a>
+            <a href="../endless_growth/endless_growth_top.html" class="sidebar-link">無限の成長</a>
+
+            <p class="nav-label">おすすめ記事</p>
+            <div id="sidebarArticleList"></div>
+
+            <p class="nav-label">その他</p>
+            <a href="../board.html" class="sidebar-link">雑談・質問掲示板</a>
+        </nav>
+    </aside>
+
+    <!-- メインコンテンツ -->
+    <main class="container">
+
+        <!-- 1. カテゴリグリッド -->
+        <section id="sec-category" class="category-section">
+            <div class="category-grid">
+                <a href="../../index.html" class="category-cell">トップ</a>
+                <a href="formation_list.html" class="category-cell">編成一覧</a>
+                <a href="../tools/tools_top.html" class="category-cell">便利ツール一覧</a>
+                <a href="../arena/arena_top.html" class="category-cell">アリーナ</a>
+                <a href="../space_invasion/space_invasion_top.html" class="category-cell">宇宙侵攻</a>
+                <a href="../endless_growth/endless_growth_top.html" class="category-cell">無限の成長</a>
+            </div>
+        </section>
+
+        <div class="content-body">
+
+            <!-- パンくずリスト -->
+            <nav class="breadcrumb" aria-label="パンくずリスト">
+                <a href="../../index.html">ホーム</a>
+                <span>›</span>
+                <span>現在の記事</span>
+            </nav>
+
+            <!-- 記事本体 -->
+            <article class="article-body">
+                <header class="entry-header">
+                    <div class="entry-meta">
+                        <div class="article-tags">
+                            <span class="article-tag">メイン</span>
+                            <span class="article-tag">編成</span>
+                        </div>
+                        <time class="article-date">更新：2026/12/20</time>
+                    </div>
+                    <h1 class="entry-title">メイン編成一覧</h1>
+                </header>
+
+                <p>
+                    スライム伝説のメインステージでの編成を、進捗状況に応じた段階別に解説していきます。<br />
+                </p>
+
+                <div class="note-box">
+                    <p class="note-title">注意</p>
+                    <ul>
+                        <li>
+                            各編成の概要について、記述がある装備は、その編成において必須であることを指します。<br />
+                        </li>
+                        <li>
+                            共通の編成にある装備は必須ではないが、あると強い装備です。<br />
+                        </li>
+                        <li>
+                            各編成の詳細は、各編成の個別記事を参照してください。(未完成) <br />
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- ★追加1：ページ内移動できる目次 -->
+                <nav id="toc" class="toc-box" aria-label="目次">
+                    <p class="toc-title">目次</p>
+                    <ol class="toc-list">
+                        <li><a href="#sec0">0. 共通の編成</a></li>
+                        <li><a href="#sec1">1. 第一期 初期編成</a></li>
+                        <li><a href="#sec2">2. 第二期 鳥編成</a></li>
+                        <li><a href="#sec3">3. 第2.5期 カエル編成</a></li>
+                        <li><a href="#sec4">4. 第三期 雷カエル編成</a></li>
+                        <li><a href="#sec5">5. 第四期 悪霊カエル編成</a></li>
+                        <li><a href="#sec6">6. 第五期 ゴブリン編成</a></li>
+                    </ol>
+                </nav>
+
+                <h2 id="sec0">0. 共通の編成</h2>
+                <h3>
+                    すべての編成で常に共通の装備について<br />
+                </h3>
+                <p>
+                    第一期～第五期までのすべての編成で入れるべき装備です。
+                </p>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <tbody>
+                            <tr>
+                                <td>スキル</td>
+                                <td>憤怒</td>
+                            </tr>
+                            <tr>
+                                <td>仲間</td>
+                                <td>カタツムリ１匹以上</td>
+                            </tr>
+                            <tr>
+                                <td>遺物</td>
+                                <td>
+                                    カタツムリの粘液の入った瓶 <br />
+                                    ルビー <br />
+                                    怪しい本 
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>宝物</td>
+                                <td>
+                                    ふかふかなライカン <br />
+                                    太陽の王冠 <br />
+                                    黄金の食パン <br />
+                                    ドワーフ王の鎧
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>マジックアイテム</td>
+                                <td>
+                                    メタルバッグ
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>神の武具</td>
+                                <td>
+                                    豊穣の角
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h4>装備以外の構成</h4>
+                <p>
+                    特性について <br />
+                    　攻撃力増加を３枠、スキル攻撃力増加を２枠 <br />
+                    <br />
+                    シナジーについて <br />
+                    　ヒドラ(オレンジ色)４つ、その他１つ<br />
+                    <br />
+                    指輪について <br />
+                    ・第三期 <br />
+                    　青い指輪（等級Ⅾ）：雷のダメージ増加 <br />
+                    　ボスダメージ量、攻撃力 <br />
+                    <br />
+                    ・第四期 <br />
+                    　芳香剤（等級Ａ）：悪霊召喚のダメージ増加 <br />
+                    　ボスダメージ量、攻撃力 <br />
+                    <br />
+                    ・第五期 <br />
+                    　仲間の攻撃力、ボスダメージ量、攻撃力 <br />
+                    <br />
+                    おもちゃについて <br />
+                    　上級攻撃力を３つ <br />
+                    <br />
+                </p>
+                <h3>進捗状況で変化する共通の装備について</h3>
+                <p>
+                    必ずしもすべてを装備する必要はなく、条件に合うものを、可能な範囲で使うと効果的な装備です。
+
+                </p>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <tbody>
+                            <tr>
+                                <td>スキル</td>
+                                <td>
+                                    死神（千年盆栽が必須） <br />
+                                    威嚇（マジックアイテム：傘(超越)が必須） <br />
+                                    輝く彗星（マジックアイテム：フェドラハット(超越)が必須） <br />
+                                    <br />
+                                    邪悪な技巧 <br />
+                                    粘性アップ
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>遺物</td>
+                                <td>
+                                    ニワトリのクッション（鳥編成の場合）<br />
+                                    鳥の仮面（鳥編成の場合）<br />
+                                    <br />
+                                    スライムの彫刻像（鳥編成以外の場合）<br />
+                                    ラグジュアリークッション（鳥編成以外の場合）<br />
+                                    狐の仮面（鳥編成以外の場合）
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>宝物</td>
+                                <td>
+                                    金のさじ（鳥編成の場合） <br />
+                                    カエルの青磁（編成にカエルタグのついた仲間がいる場合） <br />
+                                    <br />
+                                    千年盆栽（スキル：死神と合わせて使う）<br />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>マジックアイテム</td>
+                                <td>
+                                    フェドラハット（超越）（スキル：輝く彗星と合わせて使う。雷カエル編成以外） <br />
+                                    <br />
+                                    マグカップ（フラスコ系のマジックアイテムが神話以下まで作れる場合） <br />
+                                    トロフィー（フラスコ系のマジックアイテムが超越を作れる場合） <br />
+                                    <br />
+                                    溶岩ランタン（ゴブリン編成以外の場合） <br />
+                                    <br />
+                                    傘（超越）（スキル：威嚇と合わせて使う） <br />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>神の武具</td>
+                                <td>
+                                    ゼウスの雷霆（ゴブリン編成以外の場合）
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
+                </div>
+
+
+                <h2 id="sec1">1. 第一期 初期編成</h2>
+                <p>
+                    第二期の鳥編成に移行するまでの、初期段階で使う編成です。<br />
+                    スキル・仲間は、レベルが高いものを編成しましょう。<br />
+                    すぐに二期に移行できるため、適当で良いです。<br />
+                </p>
+
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
+                </div>
+
+                <h2 id="sec2">2. 第二期 鳥編成</h2>
+                <p>
+                    鳥類の仲間を中心に編成する、第二期の編成です。<br />
+                    鳥編成も、比較的早く次に移行できるため、完全性は必要ありません。<br />
+                </p>
+
+                <h3>鳥編成の概要</h3>
+                <p>
+                    ツバメの彫刻像 (< 彫刻像 < 遺物) を入手後に使うことができます。<br />
+                </p>
+                <h4>鳥編成の構成</h4>
+                <p>
+                    スキル：憤怒 <br />
+                    仲間　：鳥類を４匹 <br />
+                    　　　　カタツムリを１匹 <br />
+                    遺物　：ツバメの彫刻像 <br />
+
+                </p>
+
+                <div class="inline-related">
+                    <span class="inline-related-label">関連記事</span>
+                    <a href="bird_build.html" class="inline-related-link">鳥編成の組み方 →</a>
+                </div>
+
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
+                </div>
+
+                <!-- セクション3 -->
+                <h2 id="sec3">3. 第2.5期 カエル編成</h2>
+                <p>
+                    カエルの仲間を中心に編成する、第2.5期の編成です。<br />
+                    カエル編成は、カエル編成～悪霊カエル編成までの基盤となる編成です。<br />
+                </p>
+
+                <h3>カエル編成の概要</h3>
+                <p>
+                    お守りのエピックが全体的に 50Lv 程度になると使うことができます。<br />
+                </p>
+                <h4>カエル編成の構成</h4>
+                <p>
+                    仲間　：カエルを３匹以上 <br />
+                    　　　　カタツムリを１匹 <br />
+                    　　　　残り一枠：もう一匹のカエルか、猫のいずれか <br />
+                    宝物　：カエルの青磁（食器）<br />
+                    <br />
+                    ここでは特にマジックアイテムの指定をしませんが、<br />
+                    第三期でウィザードハット <br />
+                    第四期で魔法スクロール <br />
+                    が必要になるため、この時点で育てておくと良いです。<br />
+                </p>
+
+                <div class="inline-related">
+                    <span class="inline-related-label">関連記事</span>
+                    <a href="frog_build.html" class="inline-related-link">カエル編成の組み方 →</a>
+                </div>
+
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
+                </div>
+
+                <h2 id="sec4">4. 第三期 雷カエル編成</h2>
+                <p>
+                    雷を主力としてカエルを中心に編成する、第三期の編成です。<br />
+                    <br />
+                </p>
+
+                <h3>雷カエル編成の概要</h3>
+                <p>
+                    ウィザードハット（エピック）を入手後に使うことができます。<br />
+                </p>
+                <h4>雷カエル編成の構成</h4>
+                <p>
+                    スキル：雷 <br />
+                    仲間　：カエルを３匹以上 <br />
+                    　　　　カタツムリを１匹 <br />
+                    　　　　残り一枠：もう一匹のカエルか、猫のいずれか <br />
+                    マジックアイテム：ウィザードハット（エピック）<br />
+                </p>
+
+                <div class="inline-related">
+                    <span class="inline-related-label">関連記事</span>
+                    <a href="lightning_build.html" class="inline-related-link">雷カエル編成の組み方 →</a>
+                </div>
+
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
+                </div>
+
+                <h2 id="sec5">5. 第四期 悪霊カエル編成</h2>
+                <p>
+                    悪霊召喚を主力としてカエルを中心に編成する、第四期の編成です。<br />
+                    <br />
+                </p>
+
+                <h3>悪霊カエル編成の概要</h3>
+                <p>
+                    魔法スクロール（レジェンダリー）を入手後に使うことができます。<br />
+                </p>
+                <h4>悪霊カエル編成の構成</h4>
+                <p>
+                    スキル：悪霊召喚 <br />
+                    仲間　：カエルを３匹以上 <br />
+                    　　　　カタツムリを１匹 <br />
+                    　　　　残り一枠：もう一匹のカエルか、猫のいずれか <br />
+                    マジックアイテム：魔法スクロール（レジェンダリー）<br />
+                </p>
+
+                <div class="inline-related">
+                    <span class="inline-related-label">関連記事</span>
+                    <a href="evilspirit_build.html" class="inline-related-link">悪霊カエル編成の組み方 →</a>
+                </div>
+
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
+                </div>
+
+                <h2 id="sec6">6. 第五期 ゴブリン編成</h2>
+                <p>
+                    スライムの固有スキルを主力としてゴブリンを中心に編成する、第五期の編成です。<br />
+                </p>
+                <h4>ゴブリン編成の構成</h4>
+                <p>
+                    仲間：コムリド <br />
+                    　　　ヘマー <br />
+                    　　　カエル２匹 <br />
+                    　　　カタツムリ１匹 <br />
+                    マジックアイテム：オイルランタン <br />
+                    神の武具：アテナの盾 <br />
+                </p>
+
+                <div class="inline-related">
+                    <span class="inline-related-label">関連記事</span>
+                    <a href="goblin_build.html" class="inline-related-link">ゴブリン編成の組み方 →</a>
+                </div>
+
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
+                </div>
+
+                <!-- 記事下の戻るボタン -->
+                <div class="article-footer-nav">
+                    <a href="../../index.html" class="back-btn">← トップページへ戻る</a>
+                </div>
+            </article>
+
+            <section class="section" id="sec-comments">
+                <div class="section-header">
+                    <h2 class="section-title">コメント・情報提供</h2>
+                    <span id="commentCount" class="section-note">読み込み中...</span>
+                </div>
+
+                <!-- 投稿フォーム -->
+                <form id="commentForm" class="comment-form">
+                    <input type="text" id="commentAuthor" placeholder="名前（省略可：名無しのスライム）" maxlength="20" />
+                    <textarea id="commentBody" rows="3" placeholder="コメントを入力（300文字まで）" maxlength="300" required></textarea>
+                    <div class="comment-form-footer">
+                        <span id="commentError" class="comment-error"></span>
+                        <button type="submit" id="commentSubmitBtn" class="copy-btn">投稿する</button>
+                    </div>
+                </form>
+
+                <!-- コメント一覧が表示される箱 -->
+                <div id="commentList" class="list-box"></div>
+            </section>
+
+            <!-- ★追加4：どの記事の最下部にも並べる「おすすめ記事」 -->
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">おすすめ記事</h2>
+                </div>
+                <!-- ★id="recommendedList" を付けて中身を空にする -->
+                <div class="list-box" id="recommendedList"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>スライム伝説攻略（非公式ファンサイト）</p>
+    </footer>
+
+    <script src="../../assets/js/articles_data.js"></script>
+    <script src="../../assets/js/script.js"></script>
+</body>
+</html>
