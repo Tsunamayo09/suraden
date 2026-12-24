@@ -1,0 +1,768 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>スライム昇級最適化ツール | スライム伝説攻略</title>
+    <meta name="description" content="所持しているスライムの昇級状況から、どのスライムを昇級するべきかを計算するツールです。">
+    <script>if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");</script>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+
+    <!-- 固定ヘッダー -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="../../index.html" class="logo">スライム伝説攻略</a>
+
+            <button id="openSearchBtn" class="header-search-btn" aria-label="記事を検索">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>記事を検索...</span>
+            </button>
+
+            <div class="header-actions">
+                <button id="themeToggleBtn" class="header-btn" aria-label="テーマ切替" title="ダークモード切替">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button id="openSidebarBtn" class="header-btn menu-btn" aria-label="メニューを開く">メニュー</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 上から降りてくる検索パネル -->
+    <div id="searchOverlay" class="search-overlay"></div>
+    <div id="searchDrawer" class="search-drawer" aria-hidden="true">
+        <div class="search-drawer-inner">
+            <div class="search-drawer-top">
+                <div class="search-drawer-input-wrap">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="drawerSearchInput" placeholder="キーワードを入力（例：編成、アリーナ）" />
+                </div>
+                <button id="closeSearchBtn" class="header-btn" aria-label="検索を閉じる">✕</button>
+            </div>
+
+            <div class="search-drawer-tags" id="drawerTags">
+                <button class="tag-btn active" data-tag="all">すべて</button>
+                <button class="tag-btn" data-tag="編成">編成</button>
+                <span id="drawerResultCount" class="drawer-count">0件</span>
+            </div>
+
+            <div id="drawerResultList" class="list-box drawer-result-list"></div>
+        </div>
+    </div>
+
+    <!-- 右側サイドバー -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+        <div class="sidebar-header">
+            <span class="sidebar-title">メニュー</span>
+            <button id="closeSidebarBtn" class="header-btn" aria-label="閉じる">✕</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-label">ホームへ移動</p>
+            <a href="../../index.html" class="sidebar-link">トップページ</a>
+            <a href="../../index.html#sec-coupon" class="sidebar-link">有効なクーポンコード</a>
+            <a href="../../index.html#sec-tools" class="sidebar-link">お役立ちツール</a>
+
+            <p class="nav-label">カテゴリ</p>
+            <a href="../main/formation_list.html" class="sidebar-link">編成一覧</a>
+            <a href="./tools_top.html" class="sidebar-link">便利ツール一覧</a>
+            <a href="../arena/arena_top.html" class="sidebar-link">アリーナ</a>
+            <a href="../space_invasion/space_invasion_top.html" class="sidebar-link">宇宙侵攻</a>
+            <a href="../endless_growth/endless_growth_top.html" class="sidebar-link">無限の成長</a>
+
+            <p class="nav-label">おすすめ記事</p>
+            <div id="sidebarArticleList"></div>
+
+            <p class="nav-label">その他</p>
+            <a href="../board.html" class="sidebar-link">雑談・質問掲示板</a>
+        </nav>
+    </aside>
+
+    <!-- メインコンテンツ -->
+    <main class="container">
+
+        <!-- 1. カテゴリグリッド -->
+        <section id="sec-category" class="category-section">
+            <div class="category-grid">
+                <a href="../../index.html" class="category-cell">トップ</a>
+                <a href="../main/formation_list.html" class="category-cell">編成一覧</a>
+                <a href="../tools/tools_top.html" class="category-cell">便利ツール一覧</a>
+                <a href="../arena/arena_top.html" class="category-cell">アリーナ</a>
+                <a href="../space_invasion/space_invasion_top.html" class="category-cell">宇宙侵攻</a>
+                <a href="../endless_growth/endless_growth_top.html" class="category-cell">無限の成長</a>
+            </div>
+        </section>
+
+        <div class="content-body">
+
+            <!-- パンくずリスト -->
+            <nav class="breadcrumb" aria-label="パンくずリスト">
+                <a href="../../index.html">ホーム</a>
+                <span>›</span>
+                <a href="./tools_top.html">便利ツール一覧</a>
+                <span>›</span>
+                <span>現在の記事</span>
+            </nav>
+
+            <!-- ツール本体 -->
+            <article class="article-body">
+                <header class="entry-header">
+                    <div class="entry-meta">
+                        <div class="article-tags">
+                            <span class="article-tag">ツール</span>
+                            <span class="article-tag">スライム</span>
+                        </div>
+                        <time class="article-date">更新：2026/12/20</time>
+                    </div>
+                    <h1 class="entry-title">スライム昇級最適化ツール</h1>
+                </header>
+
+                <div class="calc-box">
+
+                    <!-- 1. おすすめ優先順位（常に上部表示） -->
+                    <div class="calc-result-box">
+                        <div class="asc-summary-top">
+                            <span>所持数：<strong id="ownedCount">87</strong> / <span id="totalSlimeCount">87</span> 体</span>
+                            <span>総昇級倍率：<strong id="totalMultiplier">1.00</strong> 倍</span>
+                        </div>
+
+                        <div class="asc-priority-box">
+                            <div class="asc-sub-header">
+                                <span class="calc-result-label">次に昇級すべき優先順位（涙1個あたりの効率順）</span>
+                            </div>
+                            <div id="priorityList" class="asc-priority-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- 2. 一括操作機能 -->
+                    <div class="asc-bulk-box">
+                        <span class="calc-label">一括変更</span>
+                        <div class="asc-bulk-row">
+                            <select id="bulkTarget" class="asc-select" aria-label="対象ランク">
+                                <option value="all">すべてのスライム</option>
+                                <option value="owned">所持中のスライムのみ</option>
+                                <option value="SSS">SSSランクのみ</option>
+                                <option value="SS">SSランクのみ</option>
+                                <option value="S">Sランクのみ</option>
+                                <option value="A">Aランクのみ</option>
+                                <option value="F">Fランクのみ</option>
+                            </select>
+                            <span>を</span>
+                            <input type="number" id="bulkNumInput" class="asc-bulk-num" value="0" min="0" max="10" inputmode="numeric" aria-label="一括設定する回数" />
+                            <span>回に</span>
+                            <button type="button" id="bulkApplyBtn" class="copy-btn">適用</button>
+                            <button type="button" id="bulkUnownBtn" class="asc-own-btn">未所持にする</button>
+                        </div>
+                    </div>
+
+                    <!-- 3. 新スライム手動追加フォーム（閲覧者用） -->
+                    <form id="addSlimeForm" class="asc-bulk-box">
+                        <span class="calc-label">足りないスライムを追加（ブラウザに保存されます）</span>
+                        <div class="asc-add-row">
+                            <input type="text" id="newSlimeName" class="asc-add-input" placeholder="スライム名を入力..." maxlength="20" required />
+                            <select id="newSlimeRank" class="asc-select" aria-label="追加するランク">
+                                <option value="SS">SS</option>
+                                <option value="SSS">SSS</option>
+                                <option value="S">S</option>
+                                <option value="A">A</option>
+                                <option value="F">F</option>
+                            </select>
+                            <button type="submit" class="copy-btn">追加</button>
+                        </div>
+                    </form>
+
+                    <!-- 4. スライム一覧フィルター -->
+                    <div class="asc-filter-box">
+                        <input type="text" id="slimeSearchInput" class="asc-search-input" placeholder="スライム名で絞り込み..." />
+                        <div class="asc-rank-tabs" id="rankFilterTabs">
+                            <button type="button" class="tag-btn active" data-rank="all">すべて</button>
+                            <button type="button" class="tag-btn" data-rank="SSS">SSS</button>
+                            <button type="button" class="tag-btn" data-rank="SS">SS</button>
+                            <button type="button" class="tag-btn" data-rank="S">S</button>
+                            <button type="button" class="tag-btn" data-rank="A">A</button>
+                            <button type="button" class="tag-btn" data-rank="F">F</button>
+                            <button type="button" class="tag-btn" data-rank="owned">所持のみ</button>
+                        </div>
+                    </div>
+
+                    <!-- 5. スライム一覧入力リスト -->
+                    <div class="list-box" id="slimeList"></div>
+
+                </div>
+
+                <!-- 記事下の戻るボタン -->
+                <div class="article-footer-nav">
+                    <a href="../../index.html" class="back-btn">← トップページへ戻る</a>
+                </div>
+            </article>
+
+            <!-- コメント欄 -->
+            <section class="section" id="sec-comments">
+                <div class="section-header">
+                    <h2 class="section-title">コメント・情報提供</h2>
+                    <span id="commentCount" class="section-note">読み込み中...</span>
+                </div>
+
+                <form id="commentForm" class="comment-form">
+                    <input type="text" id="commentAuthor" placeholder="名前（省略可：名無しのスライム）" maxlength="20" />
+                    <textarea id="commentBody" rows="3" placeholder="コメントを入力（300文字まで）" maxlength="300" required></textarea>
+                    <div class="comment-form-footer">
+                        <span id="commentError" class="comment-error"></span>
+                        <button type="submit" id="commentSubmitBtn" class="copy-btn">投稿する</button>
+                    </div>
+                </form>
+
+                <div id="commentList" class="list-box"></div>
+            </section>
+
+            <!-- おすすめ記事 -->
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">おすすめ記事</h2>
+                </div>
+                <div class="list-box" id="recommendedList"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>スライム伝説攻略（非公式ファンサイト）</p>
+    </footer>
+
+    <div id="toast" class="toast">変更しました</div>
+
+    <script src="../../assets/js/articles_data.js"></script>
+    <script src="../../assets/js/script.js"></script>
+
+    <!-- スライム昇級計算機スクリプト -->
+    <script>
+                document.addEventListener("DOMContentLoaded", () => {
+                    const TEAR_COSTS = [20, 25, 30, 35, 40, 50, 60, 70, 80, 90];
+                    const AF_TABLE = [100, 125, 150, 170, 200, 220, 250, 270, 300, 320, 330];
+
+                    const BASE_SLIMES = [
+                        { id: "ark", name: "アーク", rank: "A" },
+                        { id: "serphine", name: "セルフィン", rank: "S" },
+                        { id: "astrie", name: "アストリエ", rank: "S" },
+                        { id: "kobalos", name: "コバロス", rank: "SS" },
+                        { id: "crobie", name: "クロービー", rank: "SS" },
+                        { id: "melissa", name: "メリッサ", rank: "SS" },
+                        { id: "deva", name: "デバ", rank: "SS" },
+                        { id: "osteon", name: "オステオン", rank: "SS" },
+                        { id: "ornis", name: "オルニス", rank: "S" },
+                        { id: "ghost", name: "ゴースト", rank: "SS" },
+                        { id: "amber", name: "アンバー", rank: "S" },
+                        { id: "mecha", name: "メカ", rank: "SS" },
+                        { id: "santa", name: "サンタ", rank: "S" },
+                        { id: "penguin", name: "ペンギン", rank: "SS" },
+                        { id: "ignis", name: "イグニス", rank: "SS" },
+                        { id: "hero", name: "ヒーロー", rank: "SS" },
+                        { id: "bunny", name: "バニー", rank: "SS" },
+                        { id: "farmer", name: "農民", rank: "S" },
+                        { id: "miner", name: "鉱夫", rank: "SS" },
+                        { id: "newbie", name: "ニュービー", rank: "F" },
+                        { id: "gent", name: "紳士", rank: "SS" },
+                        { id: "swallow", name: "ツバメ", rank: "SS" },
+                        { id: "poseidon", name: "ポセイドン", rank: "SS" },
+                        { id: "lovecat", name: "ラブニャン", rank: "S" },
+                        { id: "ichi", name: "イチ", rank: "A" },
+                        { id: "labov", name: "ラボフ", rank: "SS" },
+                        { id: "moonrabbit", name: "月ウサギ", rank: "SS" },
+                        { id: "zombiestein", name: "ゾンビスタイン", rank: "SS" },
+                        { id: "ali", name: "アリ", rank: "SS" },
+                        { id: "rudolph4", name: "ルドルフ4世", rank: "SS" },
+                        { id: "cetus", name: "ケトス", rank: "S" },
+                        { id: "drago", name: "ドラゴ", rank: "S" },
+                        { id: "tao", name: "タオ", rank: "SS" },
+                        { id: "harvestking", name: "豊作の王", rank: "SS" },
+                        { id: "robin", name: "ロビン", rank: "SS" },
+                        { id: "magpie", name: "カササギ", rank: "S" },
+                        { id: "berka", name: "ベルカ", rank: "S" },
+                        { id: "ogre", name: "オオガ", rank: "SS" },
+                        { id: "kero", name: "ケロ", rank: "SS" },
+                        { id: "tinman", name: "ブリキの木こり", rank: "SS" },
+                        { id: "oyaji", name: "オヤジ", rank: "F" },
+                        { id: "gordon", name: "ゴードン", rank: "SS" },
+                        { id: "saber", name: "セイバー", rank: "SS" },
+                        { id: "meloni", name: "メロニ", rank: "SS" },
+                        { id: "dokkaebi", name: "トッケビ", rank: "SS" },
+                        { id: "mole", name: "モール", rank: "SS" },
+                        { id: "boro", name: "ボロちゃん", rank: "S" },
+                        { id: "turky", name: "ターキ", rank: "SS" },
+                        { id: "gretzky", name: "グレツキー", rank: "SS" },
+                        { id: "blini", name: "ブリニ", rank: "S" },
+                        { id: "leonidas", name: "レオニダス", rank: "SSS" },
+                        { id: "kutan", name: "クタン", rank: "SSS" },
+                        { id: "ramses", name: "ラムセス", rank: "SSS" },
+                        { id: "viper", name: "ヴァイパー", rank: "SS" },
+                        { id: "uni", name: "ユニ", rank: "SS" },
+                        { id: "kuronyan", name: "クロニャン", rank: "SS" },
+                        { id: "kapo", name: "カポ", rank: "SS" },
+                        { id: "zeron", name: "ゼロン", rank: "SS" },
+                        { id: "slugger", name: "スラッガー", rank: "A" },
+                        { id: "shine", name: "シャイン", rank: "SS" },
+                        { id: "scar", name: "スカー", rank: "SS" },
+                        { id: "ducky", name: "ダッキー", rank: "SS" },
+                        { id: "mama", name: "ママ", rank: "S" },
+                        { id: "papa", name: "パパ", rank: "S" },
+                        { id: "mori", name: "モリー", rank: "SS" },
+                        { id: "vlad", name: "ヴラド", rank: "SS" },
+                        { id: "kasim", name: "カシム", rank: "SS" },
+                        { id: "ginger", name: "ジンジェル", rank: "SS" },
+                        { id: "sekito", name: "赤兎", rank: "SS" },
+                        { id: "graphy", name: "グラフィ", rank: "SS" },
+                        { id: "sakura", name: "サクラ", rank: "SS" },
+                        { id: "scarlet", name: "スカーレット", rank: "SS" },
+                        { id: "goku", name: "悟空", rank: "SS" },
+                        { id: "leon", name: "レオン", rank: "S" },
+                        { id: "yeti", name: "イエティ", rank: "S" },
+                        { id: "pizzaboy", name: "ピザボーイ", rank: "S" },
+                        { id: "tentou", name: "天桃", rank: "A" },
+                        { id: "sharky", name: "シャーキー", rank: "SS" },
+                        { id: "medusa", name: "メデューサ", rank: "SS" },
+                        { id: "paladin", name: "パラディン", rank: "SS" },
+                        { id: "zeus", name: "ゼウス", rank: "SSS" },
+                        { id: "hades", name: "ハデス", rank: "SSS" },
+                        { id: "chieftain", name: "族長", rank: "SS" },
+                        { id: "joker", name: "ジョーカー", rank: "SS" },
+                        { id: "caffeine", name: "カフェイン", rank: "SS" },
+                        { id: "pierrot", name: "ピエロ", rank: "S" },
+                        { id: "poraim", name: "ポライム", rank: "SS" }
+                    ];
+
+                    const STORAGE_KEY = "suraden_slime_ascension_v1";
+                    const CUSTOM_STORAGE_KEY = "suraden_custom_slimes_v1";
+
+                    let state = {};
+                    let customSlimes = [];
+
+                    try {
+                        const saved = localStorage.getItem(STORAGE_KEY);
+                        if (saved) state = JSON.parse(saved);
+                        const savedCustom = localStorage.getItem(CUSTOM_STORAGE_KEY);
+                        if (savedCustom) customSlimes = JSON.parse(savedCustom);
+                    } catch (e) {}
+
+                    function getAllSlimes() {
+                        return [...BASE_SLIMES, ...customSlimes];
+                    }
+
+                    // 未設定のスライムは初期値0（所持・未昇級）
+                    getAllSlimes().forEach((s) => {
+                        if (typeof state[s.id] !== "number") {
+                            state[s.id] = 0;
+                        }
+                    });
+
+                    function saveState() {
+                        try {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                            localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customSlimes));
+                        } catch (e) {}
+                    }
+
+                    function getEffectPercent(rank, lv) {
+                        if (lv < 0) return 100;
+                        if (rank === "A" || rank === "F") return AF_TABLE[lv];
+                        if (rank === "S") return 100 + lv * 30;
+                        if (rank === "SS") return 100 + lv * 35;
+                        if (rank === "SSS") return 100 + lv * 50;
+                        return 100;
+                    }
+
+                    function evalNextStep(rank, lv) {
+                        if (lv < 0 || lv >= 10) return null;
+                        const cost = TEAR_COSTS[lv];
+                        const curPct = getEffectPercent(rank, lv);
+                        const nextPct = getEffectPercent(rank, lv + 1);
+                        const ratio = nextPct / curPct;
+                        const score = Math.log(ratio) / cost;
+                        return { cost, curPct, nextPct, ratio, score, fromLv: lv, toLv: lv + 1 };
+                    }
+
+                    const ownedCountEl = document.getElementById("ownedCount");
+                    const totalSlimeCountEl = document.getElementById("totalSlimeCount");
+                    const totalMultEl = document.getElementById("totalMultiplier");
+                    const priorityList = document.getElementById("priorityList");
+
+                    const bulkTarget = document.getElementById("bulkTarget");
+                    const bulkNumInput = document.getElementById("bulkNumInput");
+                    const bulkApplyBtn = document.getElementById("bulkApplyBtn");
+                    const bulkUnownBtn = document.getElementById("bulkUnownBtn");
+
+                    const addSlimeForm = document.getElementById("addSlimeForm");
+                    const newSlimeNameInput = document.getElementById("newSlimeName");
+                    const newSlimeRankSelect = document.getElementById("newSlimeRank");
+
+                    const slimeSearchInput = document.getElementById("slimeSearchInput");
+                    const rankTabs = document.querySelectorAll("#rankFilterTabs .tag-btn");
+                    const slimeListEl = document.getElementById("slimeList");
+                    const toast = document.getElementById("toast");
+
+                    let currentRankFilter = "all";
+                    let currentSearchKw = "";
+                    let toastTimer;
+
+                    function showLocalToast(msg) {
+                        if (!toast) return;
+                        toast.textContent = msg;
+                        toast.classList.add("show");
+                        clearTimeout(toastTimer);
+                        toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+                    }
+
+                    function getSubText(rank, lv) {
+                        if (lv < 0) return "未所持（計算外）";
+                        if (lv === 10) return `${getEffectPercent(rank, lv)}%（最大）`;
+                        return `${getEffectPercent(rank, lv)}% / 次:涙${TEAR_COSTS[lv]}`;
+                    }
+
+                    function recalculate() {
+                        const allSlimes = getAllSlimes();
+                        let ownedCount = 0;
+                        let totalMult = 1;
+                        const candidates = [];
+
+                        allSlimes.forEach((s) => {
+                            const lv = state[s.id];
+                            if (lv >= 0) {
+                                ownedCount++;
+                                totalMult *= getEffectPercent(s.rank, lv) / 100;
+                                const ev = evalNextStep(s.rank, lv);
+                                if (ev) {
+                                    candidates.push({ slime: s, ...ev });
+                                }
+                            }
+                        });
+
+                        ownedCountEl.textContent = ownedCount;
+                        totalSlimeCountEl.textContent = allSlimes.length;
+                        totalMultEl.textContent = totalMult >= 1000
+                            ? totalMult.toExponential(2)
+                            : totalMult.toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+                        candidates.sort((a, b) => b.score - a.score);
+                        priorityList.innerHTML = "";
+
+                        if (candidates.length === 0) {
+                            const p = document.createElement("p");
+                            p.className = "asc-empty";
+                            p.textContent = ownedCount === 0
+                                ? "所持しているスライムがありません。"
+                                : "すべての所持スライムが最大（10回）です！";
+                            priorityList.appendChild(p);
+                        } else {
+                            const groups = [];
+                            const groupMap = new Map();
+
+                            candidates.forEach((c) => {
+                                const rankKey = (c.slime.rank === "A" || c.slime.rank === "F") ? "A/F" : c.slime.rank;
+                                const key = `${rankKey}_${c.fromLv}`;
+                                if (!groupMap.has(key)) {
+                                    const g = {
+                                        rankLabel: rankKey,
+                                        fromLv: c.fromLv,
+                                        toLv: c.toLv,
+                                        cost: c.cost,
+                                        ratio: c.ratio,
+                                        names: []
+                                    };
+                                    groupMap.set(key, g);
+                                    groups.push(g);
+                                }
+                                groupMap.get(key).names.push(c.slime.name);
+                            });
+
+                            groups.slice(0, 8).forEach((g, idx) => {
+                                const row = document.createElement("div");
+                                row.className = "asc-priority-row";
+
+                                const top = document.createElement("div");
+                                top.className = "asc-priority-top";
+
+                                const title = document.createElement("span");
+                                title.className = "asc-priority-title";
+                                title.textContent = `${idx + 1}. [${g.rankLabel}] ${g.fromLv}→${g.toLv}回`;
+
+                                const stats = document.createElement("span");
+                                stats.className = "asc-priority-stats";
+                                const upPct = ((g.ratio - 1) * 100).toFixed(1);
+                                stats.textContent = `+${upPct}% / 涙${g.cost}個`;
+
+                                top.appendChild(title);
+                                top.appendChild(stats);
+
+                                const names = document.createElement("p");
+                                names.className = "asc-priority-names";
+                                const previewNames = g.names.slice(0, 5).join("、");
+                                names.textContent = g.names.length > 5
+                                    ? `${previewNames} ほか${g.names.length - 5}体`
+                                    : previewNames;
+
+                                row.appendChild(top);
+                                row.appendChild(names);
+                                priorityList.appendChild(row);
+                            });
+                        }
+                    }
+
+                    function renderSlimeList() {
+                        const allSlimes = getAllSlimes();
+                        slimeListEl.innerHTML = "";
+
+                        const filtered = allSlimes.filter((s) => {
+                            const lv = state[s.id];
+                            const matchRank =
+                                currentRankFilter === "all" ||
+                                (currentRankFilter === "owned" ? lv >= 0 : s.rank === currentRankFilter);
+                            const matchKw =
+                                currentSearchKw === "" ||
+                                s.name.toLowerCase().includes(currentSearchKw);
+                            return matchRank && matchKw;
+                        });
+
+                        if (filtered.length === 0) {
+                            const empty = document.createElement("p");
+                            empty.className = "no-results";
+                            empty.textContent = "該当するスライムがいません。";
+                            slimeListEl.appendChild(empty);
+                            return;
+                        }
+
+                        filtered.forEach((s) => {
+                            const lv = state[s.id];
+                            const row = document.createElement("div");
+                            row.className = `asc-slime-row ${lv < 0 ? "is-unowned" : ""}`;
+
+                            const info = document.createElement("div");
+                            info.className = "asc-slime-info";
+
+                            const badge = document.createElement("span");
+                            badge.className = "asc-rank-badge";
+                            badge.textContent = s.rank;
+
+                            const nameWrap = document.createElement("div");
+                            nameWrap.className = "asc-slime-name-wrap";
+
+                            const nameEl = document.createElement("span");
+                            nameEl.className = "asc-slime-name";
+                            nameEl.textContent = s.name;
+
+                            const subEl = document.createElement("span");
+                            subEl.className = "asc-slime-sub";
+                            subEl.textContent = getSubText(s.rank, lv);
+
+                            nameWrap.appendChild(nameEl);
+                            nameWrap.appendChild(subEl);
+                            info.appendChild(badge);
+                            info.appendChild(nameWrap);
+
+                            const controls = document.createElement("div");
+                            controls.className = "asc-controls";
+
+                            if (s.isCustom) {
+                                const delBtn = document.createElement("button");
+                                delBtn.type = "button";
+                                delBtn.className = "asc-del-btn";
+                                delBtn.title = "この追加スライムを削除";
+                                delBtn.textContent = "✕";
+                                delBtn.addEventListener("click", () => {
+                                    customSlimes = customSlimes.filter((c) => c.id !== s.id);
+                                    delete state[s.id];
+                                    saveState();
+                                    renderSlimeList();
+                                    recalculate();
+                                    showLocalToast(`「${s.name}」を削除しました`);
+                                });
+                                controls.appendChild(delBtn);
+                            }
+
+                            const ownBtn = document.createElement("button");
+                            ownBtn.type = "button";
+                            ownBtn.className = `asc-own-btn ${lv < 0 ? "" : "owned"}`;
+                            ownBtn.textContent = lv < 0 ? "未所持" : "所持";
+                            ownBtn.addEventListener("click", () => {
+                                state[s.id] = state[s.id] < 0 ? 0 : -1;
+                                saveState();
+                                renderSlimeList();
+                                recalculate();
+                            });
+
+                            const stepper = document.createElement("div");
+                            stepper.className = "asc-stepper";
+
+                            const minusBtn = document.createElement("button");
+                            minusBtn.type = "button";
+                            minusBtn.className = "asc-step-btn";
+                            minusBtn.textContent = "−";
+                            minusBtn.disabled = lv <= 0;
+
+                            // ★数字を直接入力できるinputに変更
+                            const lvInput = document.createElement("input");
+                            lvInput.type = "number";
+                            lvInput.className = "asc-lv-input";
+                            lvInput.min = "0";
+                            lvInput.max = "10";
+                            lvInput.inputMode = "numeric";
+                            lvInput.value = lv < 0 ? "" : lv;
+                            lvInput.placeholder = "-";
+                            lvInput.disabled = lv < 0;
+
+                            const plusBtn = document.createElement("button");
+                            plusBtn.type = "button";
+                            plusBtn.className = "asc-step-btn";
+                            plusBtn.textContent = "＋";
+                            plusBtn.disabled = lv < 0 || lv >= 10;
+
+                            // 行の表示だけを即時更新するヘルパー（フォーカスを維持するため）
+                            function updateRowUI(newLv) {
+                                state[s.id] = newLv;
+                                saveState();
+                                subEl.textContent = getSubText(s.rank, newLv);
+                                minusBtn.disabled = newLv <= 0;
+                                plusBtn.disabled = newLv >= 10;
+                                recalculate();
+                            }
+
+                            minusBtn.addEventListener("click", () => {
+                                if (state[s.id] > 0) {
+                                    const next = state[s.id] - 1;
+                                    lvInput.value = next;
+                                    updateRowUI(next);
+                                }
+                            });
+
+                            plusBtn.addEventListener("click", () => {
+                                if (state[s.id] >= 0 && state[s.id] < 10) {
+                                    const next = state[s.id] + 1;
+                                    lvInput.value = next;
+                                    updateRowUI(next);
+                                }
+                            });
+
+                            lvInput.addEventListener("input", () => {
+                                if (lvInput.value === "") return;
+                                let val = parseInt(lvInput.value, 10);
+                                if (isNaN(val)) return;
+                                if (val < 0) val = 0;
+                                if (val > 10) {
+                                    val = 10;
+                                    lvInput.value = 10;
+                                }
+                                updateRowUI(val);
+                            });
+
+                            lvInput.addEventListener("blur", () => {
+                                if (state[s.id] < 0) return;
+                                let val = parseInt(lvInput.value, 10);
+                                if (isNaN(val) || val < 0) val = 0;
+                                if (val > 10) val = 10;
+                                lvInput.value = val;
+                                updateRowUI(val);
+                            });
+
+                            stepper.appendChild(minusBtn);
+                            stepper.appendChild(lvInput);
+                            stepper.appendChild(plusBtn);
+
+                            controls.appendChild(ownBtn);
+                            controls.appendChild(stepper);
+
+                            row.appendChild(info);
+                            row.appendChild(controls);
+                            slimeListEl.appendChild(row);
+                        });
+                    }
+
+                    // 新スライム追加フォーム
+                    addSlimeForm.addEventListener("submit", (e) => {
+                        e.preventDefault();
+                        const name = newSlimeNameInput.value.trim();
+                        const rank = newSlimeRankSelect.value;
+
+                        if (!name) return;
+
+                        const allSlimes = getAllSlimes();
+                        if (allSlimes.some((s) => s.name === name)) {
+                            showLocalToast(`「${name}」はすでにリストにあります`);
+                            return;
+                        }
+
+                        const newId = `custom_${Date.now()}`;
+                        customSlimes.push({ id: newId, name, rank, isCustom: true });
+                        state[newId] = 0;
+
+                        saveState();
+                        newSlimeNameInput.value = "";
+                        renderSlimeList();
+                        recalculate();
+                        showLocalToast(`「${name} (${rank})」を追加しました`);
+                    });
+
+                    // 一括適用共通処理
+                    function applyBulkChange(val) {
+                        const target = bulkTarget.value;
+                        let count = 0;
+
+                        getAllSlimes().forEach((s) => {
+                            const match =
+                                target === "all" ||
+                                (target === "owned" && state[s.id] >= 0) ||
+                                s.rank === target;
+
+                            if (match) {
+                                state[s.id] = val;
+                                count++;
+                            }
+                        });
+
+                        saveState();
+                        renderSlimeList();
+                        recalculate();
+                        const label = val < 0 ? "未所持" : `${val}回`;
+                        showLocalToast(`${count}体を「${label}」に変更しました`);
+                    }
+
+                    bulkApplyBtn.addEventListener("click", () => {
+                        let val = parseInt(bulkNumInput.value, 10);
+                        if (isNaN(val) || val < 0) val = 0;
+                        if (val > 10) val = 10;
+                        bulkNumInput.value = val;
+                        applyBulkChange(val);
+                    });
+
+                    bulkUnownBtn.addEventListener("click", () => {
+                        applyBulkChange(-1);
+                    });
+
+                    rankTabs.forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            rankTabs.forEach((b) => b.classList.remove("active"));
+                            btn.classList.add("active");
+                            currentRankFilter = btn.dataset.rank;
+                            renderSlimeList();
+                        });
+                    });
+
+                    slimeSearchInput.addEventListener("input", (e) => {
+                        currentSearchKw = e.target.value.trim().toLowerCase();
+                        renderSlimeList();
+                    });
+
+                    renderSlimeList();
+                    recalculate();
+                });
+    </script>
+</body>
+</html>

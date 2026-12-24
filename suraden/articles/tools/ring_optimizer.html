@@ -1,0 +1,483 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>指輪オプション最適化ツール | スライム伝説攻略</title>
+    <meta name="description" content="編成とステータスから、指輪最適なオプション個数を計算するツールです。">
+    <script>if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");</script>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+
+    <!-- 固定ヘッダー -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="../../index.html" class="logo">スライム伝説攻略</a>
+
+            <button id="openSearchBtn" class="header-search-btn" aria-label="記事を検索">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>記事を検索...</span>
+            </button>
+
+            <div class="header-actions">
+                <button id="themeToggleBtn" class="header-btn" aria-label="テーマ切替" title="ダークモード切替">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button id="openSidebarBtn" class="header-btn menu-btn" aria-label="メニューを開く">メニュー</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 上から降りてくる検索パネル -->
+    <div id="searchOverlay" class="search-overlay"></div>
+    <div id="searchDrawer" class="search-drawer" aria-hidden="true">
+        <div class="search-drawer-inner">
+            <div class="search-drawer-top">
+                <div class="search-drawer-input-wrap">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="drawerSearchInput" placeholder="キーワードを入力（例：編成、アリーナ）" />
+                </div>
+                <button id="closeSearchBtn" class="header-btn" aria-label="検索を閉じる">✕</button>
+            </div>
+
+            <div class="search-drawer-tags" id="drawerTags">
+                <button class="tag-btn active" data-tag="all">すべて</button>
+                <button class="tag-btn" data-tag="編成">編成</button>
+                <span id="drawerResultCount" class="drawer-count">0件</span>
+            </div>
+
+            <div id="drawerResultList" class="list-box drawer-result-list"></div>
+        </div>
+    </div>
+
+    <!-- 右側サイドバー -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+        <div class="sidebar-header">
+            <span class="sidebar-title">メニュー</span>
+            <button id="closeSidebarBtn" class="header-btn" aria-label="閉じる">✕</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-label">ホームへ移動</p>
+            <a href="../../index.html" class="sidebar-link">トップページ</a>
+            <a href="../../index.html#sec-coupon" class="sidebar-link">有効なクーポンコード</a>
+            <a href="../../index.html#sec-tools" class="sidebar-link">お役立ちツール</a>
+
+            <p class="nav-label">カテゴリ</p>
+            <a href="../main/formation_list.html" class="sidebar-link">編成一覧</a>
+            <a href="./tools_top.html" class="sidebar-link">便利ツール一覧</a>
+            <a href="../arena/arena_top.html" class="sidebar-link">アリーナ</a>
+            <a href="../space_invasion/space_invasion_top.html" class="sidebar-link">宇宙侵攻</a>
+            <a href="../endless_growth/endless_growth_top.html" class="sidebar-link">無限の成長</a>
+
+            <p class="nav-label">おすすめ記事</p>
+            <div id="sidebarArticleList"></div>
+
+            <p class="nav-label">その他</p>
+            <a href="../board.html" class="sidebar-link">雑談・質問掲示板</a>
+        </nav>
+    </aside>
+
+    <!-- メインコンテンツ -->
+    <main class="container">
+
+        <!-- 1. カテゴリグリッド -->
+        <section id="sec-category" class="category-section">
+            <div class="category-grid">
+                <a href="../../index.html" class="category-cell">トップ</a>
+                <a href="../main/formation_list.html" class="category-cell">編成一覧</a>
+                <a href="../tools/tools_top.html" class="category-cell">便利ツール一覧</a>
+                <a href="../arena/arena_top.html" class="category-cell">アリーナ</a>
+                <a href="../space_invasion/space_invasion_top.html" class="category-cell">宇宙侵攻</a>
+                <a href="../endless_growth/endless_growth_top.html" class="category-cell">無限の成長</a>
+            </div>
+        </section>
+
+        <div class="content-body">
+
+            <!-- パンくずリスト -->
+            <nav class="breadcrumb" aria-label="パンくずリスト">
+                <a href="../../index.html">ホーム</a>
+                <span>›</span>
+                <a href="./tools_top.html">便利ツール一覧</a>
+                <span>›</span>
+                <span>指輪オプション計算機</span>
+            </nav>
+
+            <!-- ツール本体 -->
+            <article class="article-body">
+                <header class="entry-header">
+                    <div class="entry-meta">
+                        <div class="article-tags">
+                            <span class="article-tag">ツール</span>
+                            <span class="article-tag">指輪</span>
+                        </div>
+                        <time class="article-date">更新：2026/12/20</time>
+                    </div>
+                    <h1 class="entry-title">指輪オプション最適配分計算機</h1>
+                </header>
+
+                <div class="calc-box">
+                    <!-- 1. 編成選択 -->
+                    <div class="calc-field">
+                        <span class="calc-label">1. 使用する編成</span>
+                        <div class="ring-comp-grid" id="compSelector">
+                            <button type="button" class="calc-mode-btn active" data-comp="bird">鳥編成</button>
+                            <button type="button" class="calc-mode-btn" data-comp="thunder">雷カエル編成</button>
+                            <button type="button" class="calc-mode-btn" data-comp="evil">悪霊カエル編成</button>
+                            <button type="button" class="calc-mode-btn" data-comp="goblin">ゴブリン編成</button>
+                        </div>
+                    </div>
+
+                    <!-- 2. 指輪の基本情報 -->
+                    <div class="ring-input-grid">
+                        <div class="calc-field">
+                            <label for="ringLevel" class="calc-label">2. 指輪レベル (1〜1016)</label>
+                            <div class="calc-input-row">
+                                <input type="number" id="ringLevel" class="calc-input" value="100" min="1" max="1016" inputmode="numeric" />
+                                <span class="calc-unit">Lv</span>
+                            </div>
+                        </div>
+
+                        <div class="calc-field">
+                            <label for="ringEquipAtk" class="calc-label">3. 指輪の装着効果（攻撃力）</label>
+                            <div class="calc-input-row">
+                                <input type="number" id="ringEquipAtk" class="calc-input" placeholder="0" min="0" step="any" inputmode="decimal" />
+                                <span class="calc-unit">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- オプション1個あたりの計算値確認 -->
+                    <div class="ring-op-preview" id="opPreview">
+                        <p class="ring-op-title">オプション1個あたりの上昇値（<span id="previewLv">100</span>Lv）</p>
+                        <div class="ring-op-grid">
+                            <span>攻撃力：+<strong id="opAtk">310.0</strong>%</span>
+                            <span>ボスダメ：+<strong id="opBoss">155.0</strong>%</span>
+                            <span>スキル強化：+<strong id="opSkill">44.0</strong>%</span>
+                            <span>仲間攻撃：+<strong id="opComp">155.0</strong>%</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. 指輪を外した時のステータス -->
+                    <div class="calc-field">
+                        <span class="calc-label">4. 指輪を外した時のステータス（%の数値）</span>
+                        <div class="ring-input-grid">
+                            <div class="calc-field">
+                                <label for="statAtk" class="calc-sublabel">攻撃力</label>
+                                <div class="calc-input-row">
+                                    <input type="number" id="statAtk" class="calc-input" placeholder="0" min="0" step="any" inputmode="decimal" />
+                                    <span class="calc-unit"></span>
+                                </div>
+                            </div>
+
+                            <div class="calc-field">
+                                <label for="statBoss" class="calc-sublabel">ボスダメージ量</label>
+                                <div class="calc-input-row">
+                                    <input type="number" id="statBoss" class="calc-input" placeholder="0" min="0" step="any" inputmode="decimal" />
+                                    <span class="calc-unit">%</span>
+                                </div>
+                            </div>
+
+                            <div class="calc-field" id="fieldStatSkill">
+                                <label for="statSkill" class="calc-sublabel">スキルスロットのスキル強化</label>
+                                <div class="calc-input-row">
+                                    <input type="number" id="statSkill" class="calc-input" placeholder="0" min="0" step="any" inputmode="decimal" />
+                                    <span class="calc-unit">%</span>
+                                </div>
+                            </div>
+
+                            <div class="calc-field" id="fieldStatComp">
+                                <label for="statComp" class="calc-sublabel">仲間の攻撃力</label>
+                                <div class="calc-input-row">
+                                    <input type="number" id="statComp" class="calc-input" placeholder="0" min="0" step="any" inputmode="decimal" />
+                                    <span class="calc-unit">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ring-actions">
+                        <button type="button" id="ringResetBtn" class="calc-qbtn">入力をリセット</button>
+                    </div>
+
+                    <!-- 計算結果エリア -->
+                    <div class="calc-result-box">
+                        <div class="ring-result-header">
+                            <span class="calc-result-label">最適なオプション配分（合計 <span id="resTotalSlots">15</span> 個）</span>
+                            <span class="section-note" id="resCompName">鳥編成</span>
+                        </div>
+
+                        <div class="ring-best-grid">
+                            <div class="ring-best-cell">
+                                <span class="ring-best-name">攻撃力</span>
+                                <span class="ring-best-val"><strong id="bestA">0</strong> 個</span>
+                            </div>
+                            <div class="ring-best-cell">
+                                <span class="ring-best-name" id="bestBName">仲間の攻撃力</span>
+                                <span class="ring-best-val"><strong id="bestB">0</strong> 個</span>
+                            </div>
+                            <div class="ring-best-cell">
+                                <span class="ring-best-name">ボスダメ</span>
+                                <span class="ring-best-val"><strong id="bestC">0</strong> 個</span>
+                            </div>
+                        </div>
+
+                        <div class="calc-result-detail">
+                            <div>最大値 k： <strong id="bestK">0</strong></div>
+                        </div>
+
+                        <!-- 上位候補の比較表 -->
+                        <div class="ring-rank-wrap">
+                            <p class="ring-rank-title">上位候補（妥協ラインの比較）</p>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>順位</th>
+                                            <th>攻撃</th>
+                                            <th id="thBName">仲間</th>
+                                            <th>ボス</th>
+                                            <th>最大比</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ringRankBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 記事下の戻るボタン -->
+                <div class="article-footer-nav">
+                    <a href="../../index.html" class="back-btn">← トップページへ戻る</a>
+                </div>
+            </article>
+
+            <!-- コメント欄 -->
+            <section class="section" id="sec-comments">
+                <div class="section-header">
+                    <h2 class="section-title">コメント・情報提供</h2>
+                    <span id="commentCount" class="section-note">読み込み中...</span>
+                </div>
+
+                <form id="commentForm" class="comment-form">
+                    <input type="text" id="commentAuthor" placeholder="名前（省略可：名無しのスライム）" maxlength="20" />
+                    <textarea id="commentBody" rows="3" placeholder="コメントを入力（300文字まで）" maxlength="300" required></textarea>
+                    <div class="comment-form-footer">
+                        <span id="commentError" class="comment-error"></span>
+                        <button type="submit" id="commentSubmitBtn" class="copy-btn">投稿する</button>
+                    </div>
+                </form>
+
+                <div id="commentList" class="list-box"></div>
+            </section>
+
+            <!-- おすすめ記事 -->
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">おすすめ記事</h2>
+                </div>
+                <div class="list-box" id="recommendedList"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>スライム伝説攻略（非公式ファンサイト）</p>
+    </footer>
+
+    <script src="../../assets/js/articles_data.js"></script>
+    <script src="../../assets/js/script.js"></script>
+
+    <!-- 指輪オプション最適化計算スクリプト -->
+    <script>
+                document.addEventListener("DOMContentLoaded", () => {
+                    const compBtns = document.querySelectorAll("#compSelector .calc-mode-btn");
+                    const ringLevelInput = document.getElementById("ringLevel");
+                    const ringEquipAtkInput = document.getElementById("ringEquipAtk");
+                    const statAtkInput = document.getElementById("statAtk");
+                    const statBossInput = document.getElementById("statBoss");
+                    const statSkillInput = document.getElementById("statSkill");
+                    const statCompInput = document.getElementById("statComp");
+                    const fieldStatSkill = document.getElementById("fieldStatSkill");
+                    const fieldStatComp = document.getElementById("fieldStatComp");
+                    const resetBtn = document.getElementById("ringResetBtn");
+
+                    // オプション確認表示
+                    const previewLv = document.getElementById("previewLv");
+                    const opAtkEl = document.getElementById("opAtk");
+                    const opBossEl = document.getElementById("opBoss");
+                    const opSkillEl = document.getElementById("opSkill");
+                    const opCompEl = document.getElementById("opComp");
+
+                    // 結果表示要素
+                    const resTotalSlotsEl = document.getElementById("resTotalSlots");
+                    const resCompNameEl = document.getElementById("resCompName");
+                    const bestAEl = document.getElementById("bestA");
+                    const bestBEl = document.getElementById("bestB");
+                    const bestCEl = document.getElementById("bestC");
+                    const bestBNameEl = document.getElementById("bestBName");
+                    const thBNameEl = document.getElementById("thBName");
+                    const bestKEl = document.getElementById("bestK");
+                    const ringRankBody = document.getElementById("ringRankBody");
+
+                    const COMP_CONFIG = {
+                        bird:    { name: "鳥編成",         slots: 15, typeB: "comp",  labelB: "仲間の攻撃力", shortB: "仲間" },
+                        goblin:  { name: "ゴブリン編成",   slots: 15, typeB: "comp",  labelB: "仲間の攻撃力", shortB: "仲間" },
+                        thunder: { name: "雷カエル編成",   slots: 15, typeB: "skill", labelB: "スキル強化",   shortB: "スキル" },
+                        evil:    { name: "悪霊カエル編成", slots: 14, typeB: "skill", labelB: "スキル強化",   shortB: "スキル" }
+                    };
+
+                    let currentComp = "bird";
+
+                    function parsePercent(inputEl) {
+                        const val = parseFloat(inputEl.value);
+                        return (isNaN(val) || val < 0) ? 0 : val / 100;
+                    }
+
+                    function updateCompUI() {
+                        const cfg = COMP_CONFIG[currentComp];
+                        resCompNameEl.textContent = cfg.name;
+                        resTotalSlotsEl.textContent = cfg.slots;
+                        bestBNameEl.textContent = cfg.labelB;
+                        thBNameEl.textContent = cfg.shortB;
+
+                        // この編成で使わない方の入力欄を少し薄くして分かりやすくする
+                        if (cfg.typeB === "comp") {
+                            fieldStatComp.classList.remove("ring-field-dim");
+                            fieldStatSkill.classList.add("ring-field-dim");
+                        } else {
+                            fieldStatComp.classList.add("ring-field-dim");
+                            fieldStatSkill.classList.remove("ring-field-dim");
+                        }
+                    }
+
+                    function calculate() {
+                        const cfg = COMP_CONFIG[currentComp];
+
+                        // 指輪レベル（1〜1016に制限）
+                        let n = parseInt(ringLevelInput.value, 10);
+                        if (isNaN(n) || n < 1) n = 1;
+                        if (n > 1016) n = 1016;
+
+                        // オプション1個あたりの数値（%表記と計算用小数）
+                        const opAtkPct   = n * 2.8 + 30;
+                        const opBossPct  = n * 1.3 + 25;
+                        const opSkillPct = n * 0.4 + 4;
+                        const opCompPct  = n * 1.3 + 25;
+
+                        previewLv.textContent = n;
+                        opAtkEl.textContent   = opAtkPct.toFixed(1);
+                        opBossEl.textContent  = opBossPct.toFixed(1);
+                        opSkillEl.textContent = opSkillPct.toFixed(1);
+                        opCompEl.textContent  = opCompPct.toFixed(1);
+
+                        const opAtk   = opAtkPct / 100;
+                        const opBoss  = opBossPct / 100;
+                        const opSkill = opSkillPct / 100;
+                        const opComp  = opCompPct / 100;
+
+                        const equipAtk = parsePercent(ringEquipAtkInput);
+                        const statBoss = parsePercent(statBossInput);
+                        const statB    = cfg.typeB === "comp" ? parsePercent(statCompInput) : parsePercent(statSkillInput);
+                        const opB      = cfg.typeB === "comp" ? opComp : opSkill;
+
+                        // 全パターン（a + b + c = slots）を探索
+                        const totalSlots = cfg.slots;
+                        const results = [];
+
+                        for (let a = 0; a <= totalSlots; a++) {
+                            for (let b = 0; b <= totalSlots - a; b++) {
+                                const c = totalSlots - a - b;
+                                const termA = 1 + equipAtk + opAtk * a;
+                                const termB = statB + opB * b;
+                                const termC = statBoss + opBoss * c;
+                                const k = termA * termB * termC;
+                                results.push({ a, b, c, k });
+                            }
+                        }
+
+                        // k が大きい順に並び替え
+                        results.sort((x, y) => y.k - x.k);
+
+                        const best = results[0];
+                        bestAEl.textContent = best.a;
+                        bestBEl.textContent = best.b;
+                        bestCEl.textContent = best.c;
+                        bestKEl.textContent = best.k.toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+                        // 上位5件をテーブルに表示
+                        ringRankBody.innerHTML = "";
+                        results.slice(0, 5).forEach((item, idx) => {
+                            const tr = document.createElement("tr");
+                            const ratio = best.k > 0 ? ((item.k / best.k) * 100).toFixed(2) : "100.00";
+
+                            const tdRank = document.createElement("td");
+                            tdRank.textContent = `${idx + 1}位`;
+
+                            const tdA = document.createElement("td");
+                            tdA.textContent = item.a;
+
+                            const tdB = document.createElement("td");
+                            tdB.textContent = item.b;
+
+                            const tdC = document.createElement("td");
+                            tdC.textContent = item.c;
+
+                            const tdRatio = document.createElement("td");
+                            tdRatio.textContent = `${ratio}%`;
+
+                            tr.appendChild(tdRank);
+                            tr.appendChild(tdA);
+                            tr.appendChild(tdB);
+                            tr.appendChild(tdC);
+                            tr.appendChild(tdRatio);
+                            ringRankBody.appendChild(tr);
+                        });
+                    }
+
+                    // 編成ボタン切り替え
+                    compBtns.forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            compBtns.forEach((b) => b.classList.remove("active"));
+                            btn.classList.add("active");
+                            currentComp = btn.dataset.comp;
+                            updateCompUI();
+                            calculate();
+                        });
+                    });
+
+                    // 入力変更時に即再計算
+                    [ringLevelInput, ringEquipAtkInput, statAtkInput, statBossInput, statSkillInput, statCompInput].forEach((el) => {
+                        el.addEventListener("input", calculate);
+                    });
+
+                    // リセット
+                    resetBtn.addEventListener("click", () => {
+                        ringLevelInput.value = "100";
+                        ringEquipAtkInput.value = "";
+                        statAtkInput.value = "";
+                        statBossInput.value = "";
+                        statSkillInput.value = "";
+                        statCompInput.value = "";
+                        calculate();
+                    });
+
+                    updateCompUI();
+                    calculate();
+                });
+    </script>
+</body>
+</html>

@@ -973,24 +973,27 @@ a {
     overflow-y: auto; /* 結果が多くてもパネル内で縦スクロール */
 }
 
-/* ===== 計算ツール共通スタイル ===== */
+/* ===== 占星術計算機用スタイル ===== */
 .calc-box {
-    background-color: var(--bg-body);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius);
-    padding: 14px;
-    margin: 14px 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .calc-field {
-    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.calc-field-sub {
+    margin-top: 4px;
 }
 
 .calc-label {
-    display: block;
     font-size: 0.82rem;
     font-weight: 700;
-    margin-bottom: 6px;
+    color: var(--text-main);
 }
 
 .calc-input-row {
@@ -1005,7 +1008,7 @@ a {
     padding: 0 12px;
     border-radius: var(--radius);
     border: 1px solid var(--border-color);
-    background-color: var(--bg-surface);
+    background-color: var(--bg-body);
     color: var(--text-main);
     font-size: 1rem;
     font-weight: 700;
@@ -1016,25 +1019,24 @@ a {
     }
 
 .calc-unit {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 600;
     color: var(--text-sub);
 }
 
 .calc-quick-btns {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
     gap: 6px;
-    margin-bottom: 14px;
 }
 
 .calc-qbtn {
+    padding: 7px 4px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
     background-color: var(--bg-subtle);
     color: var(--text-main);
-    border: 1px solid var(--border-color);
-    padding: 5px 10px;
-    border-radius: var(--radius);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.15s;
@@ -1044,44 +1046,563 @@ a {
         background-color: var(--hover-subtle);
     }
 
-.calc-reset {
-    margin-left: auto;
-    color: var(--text-sub);
-}
-
 .calc-result-box {
-    background-color: var(--bg-surface);
+    background-color: var(--bg-body);
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
-    padding: 12px 14px;
+    padding: 14px;
+    margin-top: 4px;
 }
 
 .calc-result-main {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    padding-bottom: 8px;
+    padding-bottom: 10px;
     border-bottom: 1px solid var(--border-color);
 }
 
 .calc-result-label {
-    font-size: 0.84rem;
+    font-size: 0.86rem;
     font-weight: 700;
 }
 
 .calc-result-value {
-    font-size: 0.95rem;
+    font-size: 1rem;
     font-weight: 700;
 }
 
     .calc-result-value strong {
-        font-size: 1.4rem;
+        font-size: 1.5rem;
     }
 
 .calc-result-sub {
     display: flex;
     justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text-sub);
     margin-top: 8px;
-    font-size: 0.76rem;
+}
+
+.calc-result-detail {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-color);
+    font-size: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.calc-next-note {
     color: var(--text-sub);
 }
+
+.calc-mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--border-color);
+    background-color: var(--border-color);
+    gap: 1px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.calc-mode-btn {
+    padding: 7px 6px;
+    border: none;
+    background-color: var(--bg-surface);
+    color: var(--text-sub);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+    .calc-mode-btn:hover {
+        background-color: var(--hover-surface);
+    }
+
+    .calc-mode-btn.active {
+        background-color: var(--btn-dark-bg);
+        color: var(--btn-dark-text);
+    }
+
+        .calc-mode-btn.active:hover {
+            background-color: var(--hover-dark);
+        }
+
+/* ===== 指輪オプション計算機用スタイル ===== */
+.ring-comp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border: 1px solid var(--border-color);
+    background-color: var(--border-color);
+    gap: 1px;
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.ring-input-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+@media (max-width: 480px) {
+    .ring-input-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.calc-sublabel {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-sub);
+}
+
+.ring-field-dim {
+    opacity: 0.45;
+}
+
+.ring-op-preview {
+    background-color: var(--bg-body);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+}
+
+.ring-op-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+}
+
+.ring-op-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 10px;
+    font-size: 0.8rem;
+}
+
+.ring-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+    .ring-actions .calc-qbtn {
+        padding: 6px 14px;
+    }
+
+.ring-result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.ring-best-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background-color: var(--border-color);
+    border: 1px solid var(--border-color);
+    gap: 1px;
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.ring-best-cell {
+    background-color: var(--bg-surface);
+    padding: 10px 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ring-best-name {
+    font-size: 0.72rem;
+    color: var(--text-sub);
+    font-weight: 600;
+}
+
+.ring-best-val {
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+    .ring-best-val strong {
+        font-size: 1.35rem;
+    }
+
+.ring-rank-wrap {
+    margin-top: 12px;
+}
+
+.ring-rank-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+}
+
+.ring-rank-wrap .table-wrap {
+    margin: 0;
+}
+
+/* ===== スライム昇級計算機用スタイル ===== */
+.asc-summary-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.asc-sim-box,
+.asc-priority-box {
+    margin-top: 10px;
+}
+
+.asc-sub-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.asc-plan-list {
+    margin: 0 0 0 18px;
+    padding: 8px 10px 8px 22px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    font-size: 0.78rem;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+    .asc-plan-list li {
+        margin-bottom: 3px;
+    }
+
+.asc-priority-list {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.asc-priority-row {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+    .asc-priority-row:last-child {
+        border-bottom: none;
+    }
+
+.asc-priority-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+}
+
+.asc-priority-title {
+    font-weight: 700;
+}
+
+.asc-priority-stats {
+    font-size: 0.76rem;
+    color: var(--text-sub);
+    white-space: nowrap;
+}
+
+.asc-priority-names {
+    font-size: 0.75rem;
+    color: var(--text-sub);
+    margin-top: 2px;
+}
+
+.asc-empty {
+    padding: 16px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-sub);
+}
+
+/* 一括変更ボックス */
+.asc-bulk-box {
+    background-color: var(--bg-body);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.asc-bulk-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+}
+
+.asc-select {
+    height: 32px;
+    padding: 0 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    font-size: 0.8rem;
+}
+
+/* フィルター欄 */
+.asc-filter-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.asc-search-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    font-size: 0.85rem;
+}
+
+    .asc-search-input:focus {
+        outline: 1px solid var(--text-main);
+    }
+
+.asc-rank-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+/* スライム各行 */
+.asc-slime-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+    .asc-slime-row:last-child {
+        border-bottom: none;
+    }
+
+    .asc-slime-row.is-unowned {
+        opacity: 0.5;
+    }
+
+.asc-slime-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.asc-rank-badge {
+    min-width: 32px;
+    padding: 2px 4px;
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background-color: var(--bg-subtle);
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.asc-slime-name-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.asc-slime-name {
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.asc-slime-sub {
+    font-size: 0.7rem;
+    color: var(--text-sub);
+}
+
+.asc-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.asc-own-btn {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-subtle);
+    color: var(--text-sub);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+    .asc-own-btn:hover {
+        background-color: var(--hover-subtle);
+    }
+
+    .asc-own-btn.owned {
+        background-color: var(--btn-dark-bg);
+        color: var(--btn-dark-text);
+        border-color: var(--btn-dark-bg);
+    }
+
+        .asc-own-btn.owned:hover {
+            background-color: var(--hover-dark);
+        }
+
+.asc-stepper {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.asc-step-btn {
+    width: 28px;
+    height: 26px;
+    border: none;
+    background-color: var(--bg-subtle);
+    color: var(--text-main);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+    .asc-step-btn:hover:not(:disabled) {
+        background-color: var(--hover-subtle);
+    }
+
+    .asc-step-btn:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+
+.asc-lv-val {
+    min-width: 24px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background-color: var(--bg-surface);
+    line-height: 26px;
+}
+
+.asc-add-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.asc-add-input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    font-size: 0.82rem;
+}
+
+    .asc-add-input:focus {
+        outline: 1px solid var(--text-main);
+    }
+
+.asc-del-btn {
+    width: 24px;
+    height: 26px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-subtle);
+    color: var(--text-sub);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+    .asc-del-btn:hover {
+        background-color: var(--hover-subtle);
+        color: var(--text-main);
+    }
+
+/* 数字直接入力用のスタイル */
+.asc-lv-input {
+    width: 34px;
+    height: 26px;
+    border: none;
+    border-left: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    -moz-appearance: textfield;
+}
+
+    .asc-lv-input:focus {
+        outline: none;
+        background-color: var(--bg-body);
+    }
+
+    .asc-lv-input:disabled {
+        color: var(--text-sub);
+        background-color: var(--bg-subtle);
+    }
+
+.asc-bulk-num {
+    width: 52px;
+    height: 32px;
+    padding: 0 6px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    text-align: center;
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+    /* Chrome/Safariの数字上下矢印を非表示にしてスッキリさせる */
+    .asc-lv-input::-webkit-outer-spin-button,
+    .asc-lv-input::-webkit-inner-spin-button,
+    .asc-bulk-num::-webkit-outer-spin-button,
+    .asc-bulk-num::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }

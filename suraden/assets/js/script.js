@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // 3. クーポン ワンクリックコピー
-    const copyButtons = document.querySelectorAll(".copy-btn");
+    const copyButtons = document.querySelectorAll(".copy-btn[data-code]");
     const toast = document.getElementById("toast");
     let toastTimer;
 

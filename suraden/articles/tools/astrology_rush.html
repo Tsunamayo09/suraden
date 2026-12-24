@@ -111,6 +111,8 @@
             <nav class="breadcrumb" aria-label="パンくずリスト">
                 <a href="../../index.html">ホーム</a>
                 <span>›</span>
+                <a href="tools_top.html">便利ツール一覧</a>
+                <span>›</span>
                 <span>現在の記事</span>
             </nav>
 
@@ -119,6 +121,7 @@
                 <header class="entry-header">
                     <div class="entry-meta">
                         <span class="article-tag">占星術</span>
+                        <span class="article-tag">ツール</span>
                         <time class="article-date">更新：2026/12/20</time>
                     </div>
                     <h1 class="entry-title">占星術ラッシュ最大観測回数計算機</h1>
@@ -146,15 +149,37 @@
                         <button type="button" class="calc-qbtn calc-reset" id="crystalResetBtn">リセット</button>
                     </div>
 
+                    <!-- 途中から計算したい人向けの任意入力 -->
+                    <div class="calc-field calc-field-sub">
+                        <span class="calc-label">現在の進行状況（最初からなら変更不要）</span>
+                        <div class="calc-mode-tabs" id="calcModeTabs">
+                            <button type="button" class="calc-mode-btn active" data-mode="round">ラウンド1〜4</button>
+                            <button type="button" class="calc-mode-btn" data-mode="endless">ラウンド5</button>
+                        </div>
+                        <div class="calc-input-row">
+                            <input type="number"
+                                   id="currentCountInput"
+                                   class="calc-input"
+                                   placeholder="0"
+                                   min="0"
+                                   inputmode="numeric" />
+                            <span class="calc-unit" id="currentCountUnit">回（累計）</span>
+                        </div>
+                    </div>
+
                     <!-- 計算結果エリア -->
                     <div class="calc-result-box">
                         <div class="calc-result-main">
-                            <span class="calc-result-label">最大で引ける回数</span>
-                            <span class="calc-result-value"><strong id="calcTotal">0</strong> 回</span>
+                            <span class="calc-result-label">これから引ける最大回数</span>
+                            <span class="calc-result-value"><strong id="calcAddTotal">0</strong> 回</span>
                         </div>
                         <div class="calc-result-sub">
-                            <span>所持数：<span id="calcBase">0</span> 回</span>
-                            <span>追加獲得分：+<span id="calcBonus">0</span> 回</span>
+                            <span>所持数：<span id="calcBase">0</span> 個</span>
+                            <span>報酬返還分：+<span id="calcBonus">0</span> 個</span>
+                        </div>
+                        <div class="calc-result-detail">
+                            <div id="calcFinalStatus">到達地点：ラウンド1 進行中（0 回）</div>
+                            <div id="calcNextReward" class="calc-next-note">次の報酬まで：あと 3 個</div>
                         </div>
                     </div>
                 </div>
@@ -205,51 +230,197 @@
     <script src="../../assets/js/script.js"></script>
 
     <script>
-          document.addEventListener("DOMContentLoaded", () => {
-            const input = document.getElementById("crystalInput");
-            const totalEl = document.getElementById("calcTotal");
-            const baseEl = document.getElementById("calcBase");
-            const bonusEl = document.getElementById("calcBonus");
-            const quickBtns = document.querySelectorAll(".calc-qbtn[data-add]");
-            const resetBtn = document.getElementById("crystalResetBtn");
+                document.addEventListener("DOMContentLoaded", () => {
+                    const input = document.getElementById("crystalInput");
+                    const currentCountInput = document.getElementById("currentCountInput");
+                    const currentCountUnit = document.getElementById("currentCountUnit");
+                    const modeBtns = document.querySelectorAll(".calc-mode-btn");
+                    const addTotalEl = document.getElementById("calcAddTotal");
+                    const baseEl = document.getElementById("calcBase");
+                    const bonusEl = document.getElementById("calcBonus");
+                    const finalStatusEl = document.getElementById("calcFinalStatus");
+                    const nextRewardEl = document.getElementById("calcNextReward");
+                    const quickBtns = document.querySelectorAll(".calc-qbtn[data-add]");
+                    const resetBtn = document.getElementById("crystalResetBtn");
 
-            function calculate() {
-              // 入力値を0以上の整数にする（空欄なら0）
-              const raw = parseInt(input.value, 10);
-              const c2 = isNaN(raw) || raw < 0 ? 0 : raw;
+                    let currentMode = "round"; // "round" or "endless"
 
-              // スプレッドシートの式：=IF(C2>=10, C2+INT((C2-25)/15+1)*10, C2)
-              let total = c2;
-              if (c2 >= 10) {
-                total = c2 + Math.floor((c2 - 25) / 15 + 1) * 10;
-              }
+                    // ラウンド1〜4のミッション定義
+                    const MISSIONS = [
+                        // ラウンド1
+                        { target: 3, reward: 1, round: 1 },
+                        { target: 6, reward: 1, round: 1 },
+                        { target: 9, reward: 1, round: 1 },
+                        { target: 12, reward: 1, round: 1 },
+                        { target: 15, reward: 2, round: 1 },
+                        { target: 18, reward: 2, round: 1 },
+                        { target: 20, reward: 2 + 10, round: 1, roundClear: 1 },
+                        // ラウンド2
+                        { target: 25, reward: 2, round: 2 },
+                        { target: 30, reward: 2, round: 2 },
+                        { target: 35, reward: 2, round: 2 },
+                        { target: 40, reward: 2, round: 2 },
+                        { target: 45, reward: 3, round: 2 },
+                        { target: 50, reward: 3, round: 2 },
+                        { target: 55, reward: 3 + 20, round: 2, roundClear: 2 },
+                        // ラウンド3
+                        { target: 67, reward: 5, round: 3 },
+                        { target: 79, reward: 5, round: 3 },
+                        { target: 91, reward: 5, round: 3 },
+                        { target: 103, reward: 5, round: 3 },
+                        { target: 115, reward: 10, round: 3 },
+                        { target: 127, reward: 10, round: 3 },
+                        { target: 139, reward: 10 + 50, round: 3, roundClear: 3 },
+                        // ラウンド4
+                        { target: 180, reward: 15, round: 4 },
+                        { target: 221, reward: 15, round: 4 },
+                        { target: 262, reward: 15, round: 4 },
+                        { target: 303, reward: 15, round: 4 },
+                        { target: 344, reward: 15, round: 4 },
+                        { target: 385, reward: 15, round: 4 },
+                        { target: 426, reward: 15 + 100, round: 4, roundClear: 4 }
+                    ];
 
-              const bonus = total - c2;
+                    function getRoundLabel(total) {
+                        if (total >= 139) return "ラウンド4 進行中";
+                        if (total >= 55) return "ラウンド3 進行中";
+                        if (total >= 20) return "ラウンド2 進行中";
+                        return "ラウンド1 進行中";
+                    }
 
-              totalEl.textContent = total.toLocaleString();
-              baseEl.textContent = c2.toLocaleString();
-              bonusEl.textContent = bonus.toLocaleString();
-            }
+                    function calculate() {
+                        const rawHand = parseInt(input.value, 10);
+                        const startHand = isNaN(rawHand) || rawHand < 0 ? 0 : rawHand;
 
-            // 入力するたびに即時計算
-            input.addEventListener("input", calculate);
+                        const rawCurrent = parseInt(currentCountInput.value, 10);
+                        const startInputCount = isNaN(rawCurrent) || rawCurrent < 0 ? 0 : rawCurrent;
 
-            // +10, +50, +100 ボタン
-            quickBtns.forEach((btn) => {
-              btn.addEventListener("click", () => {
-                const current = parseInt(input.value, 10) || 0;
-                const add = parseInt(btn.dataset.add, 10);
-                input.value = Math.max(0, current + add);
-                calculate();
-              });
-            });
+                        let hand = startHand;
+                        let bonus = 0;
+                        let roundTotal = 0;   // ラウンド1〜4の累計（最大426）
+                        let endlessCount = 0; // エンドレスのカウント（0リセット後）
+                        let inEndless = false;
 
-            // リセットボタン
-            resetBtn.addEventListener("click", () => {
-              input.value = "";
-              calculate();
-            });
-          });
+                        if (currentMode === "endless") {
+                            inEndless = true;
+                            roundTotal = 426;
+                            endlessCount = startInputCount;
+                        } else {
+                            if (startInputCount >= 426) {
+                                inEndless = true;
+                                roundTotal = 426;
+                                endlessCount = startInputCount - 426;
+                            } else {
+                                roundTotal = startInputCount;
+                            }
+                        }
+
+                        // 1. ラウンド1〜4のミッションを処理
+                        if (!inEndless) {
+                            for (const m of MISSIONS) {
+                                if (roundTotal >= m.target) continue;
+
+                                const need = m.target - roundTotal;
+                                if (hand >= need) {
+                                    hand -= need;
+                                    roundTotal += need;
+                                    hand += m.reward;
+                                    bonus += m.reward;
+                                } else {
+                                    roundTotal += hand;
+                                    hand = 0;
+                                    break;
+                                }
+                            }
+
+                            // 426に到達したらエンドレス（0リセット）へ移行
+                            if (roundTotal >= 426) {
+                                inEndless = true;
+                                endlessCount = 0;
+                            }
+                        }
+
+                        // 2. エンドレス（0リセット後、25回ごとに+10個返還）
+                        if (inEndless && hand > 0) {
+                            let progress = endlessCount % 25;
+                            let needForNext = 25 - progress;
+
+                            while (hand >= needForNext) {
+                                hand -= needForNext;
+                                endlessCount += needForNext;
+                                hand += 10;
+                                bonus += 10;
+                                needForNext = 25;
+                            }
+
+                            endlessCount += hand;
+                            hand = 0;
+                        }
+
+                        // これから引ける合計回数
+                        const startAbsoluteTotal = currentMode === "endless" ? (426 + startInputCount) : startInputCount;
+                        const finalAbsoluteTotal = roundTotal + endlessCount;
+                        const addTotal = finalAbsoluteTotal - startAbsoluteTotal;
+
+                        // 到達地点と次の報酬表示
+                        let statusText = "";
+                        let nextNeedText = "";
+
+                        if (!inEndless) {
+                            statusText = `到達地点：${getRoundLabel(roundTotal)}（${roundTotal.toLocaleString()} 回）`;
+                            const nextMission = MISSIONS.find((m) => m.target > roundTotal);
+                            if (nextMission) {
+                                const diff = nextMission.target - roundTotal;
+                                const rewardLabel = nextMission.roundClear
+                                    ? `ミッション＋R${nextMission.roundClear}完了(+${nextMission.reward}個)`
+                                    : `報酬(+${nextMission.reward}個)`;
+                                nextNeedText = `次の${rewardLabel}まで：あと ${diff.toLocaleString()} 個`;
+                            }
+                        } else {
+                            statusText = `到達地点：ラウンド5 計 ${endlessCount.toLocaleString()} 回（総計 ${finalAbsoluteTotal.toLocaleString()} 回）`;
+                            const progress = endlessCount % 25;
+                            const diff = 25 - progress;
+                            nextNeedText = `次のラウンド5報酬(+10個)まで：あと ${diff} 個`;
+                        }
+
+                        addTotalEl.textContent = addTotal.toLocaleString();
+                        baseEl.textContent = startHand.toLocaleString();
+                        bonusEl.textContent = bonus.toLocaleString();
+                        finalStatusEl.textContent = statusText;
+                        nextRewardEl.textContent = nextNeedText;
+                    }
+
+                    // モード切り替え（ラウンド1〜4 / エンドレス）
+                    modeBtns.forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            modeBtns.forEach((b) => b.classList.remove("active"));
+                            btn.classList.add("active");
+                            currentMode = btn.dataset.mode;
+                            currentCountUnit.textContent = currentMode === "endless" ? "回（エンドレス内）" : "回（累計）";
+                            calculate();
+                        });
+                    });
+
+                    input.addEventListener("input", calculate);
+                    currentCountInput.addEventListener("input", calculate);
+
+                    quickBtns.forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            const current = parseInt(input.value, 10) || 0;
+                            const add = parseInt(btn.dataset.add, 10);
+                            input.value = Math.max(0, current + add);
+                            calculate();
+                        });
+                    });
+
+                    resetBtn.addEventListener("click", () => {
+                        input.value = "";
+                        currentCountInput.value = "";
+                        calculate();
+                    });
+
+                    calculate();
+                });
     </script>
 </body>
 </html>
