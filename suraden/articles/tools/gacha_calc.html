@@ -1,0 +1,778 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ガチャ確率計算機 | スライム伝説攻略</title>
+    <meta name="description" content="ガチャの色々な確率を計算するツールです。">
+    <script>if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");</script>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+
+    <!-- 固定ヘッダー -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="../../index.html" class="logo">スライム伝説攻略</a>
+
+            <button id="openSearchBtn" class="header-search-btn" aria-label="記事を検索">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>記事を検索...</span>
+            </button>
+
+            <div class="header-actions">
+                <button id="themeToggleBtn" class="header-btn" aria-label="テーマ切替" title="ダークモード切替">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button id="openSidebarBtn" class="header-btn menu-btn" aria-label="メニューを開く">メニュー</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 上から降りてくる検索パネル -->
+    <div id="searchOverlay" class="search-overlay"></div>
+    <div id="searchDrawer" class="search-drawer" aria-hidden="true">
+        <div class="search-drawer-inner">
+            <div class="search-drawer-top">
+                <div class="search-drawer-input-wrap">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="drawerSearchInput" placeholder="キーワードを入力（例：編成、アリーナ）" />
+                </div>
+                <button id="closeSearchBtn" class="header-btn" aria-label="検索を閉じる">✕</button>
+            </div>
+
+            <div class="search-drawer-tags" id="drawerTags">
+                <button class="tag-btn active" data-tag="all">すべて</button>
+                <button class="tag-btn" data-tag="編成">編成</button>
+                <span id="drawerResultCount" class="drawer-count">0件</span>
+            </div>
+
+            <div id="drawerResultList" class="list-box drawer-result-list"></div>
+        </div>
+    </div>
+
+    <!-- 右側サイドバー -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+        <div class="sidebar-header">
+            <span class="sidebar-title">メニュー</span>
+            <button id="closeSidebarBtn" class="header-btn" aria-label="閉じる">✕</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-label">ホームへ移動</p>
+            <a href="../../index.html" class="sidebar-link">トップページ</a>
+            <a href="../../index.html#sec-coupon" class="sidebar-link">有効なクーポンコード</a>
+            <a href="../../index.html#sec-tools" class="sidebar-link">お役立ちツール</a>
+
+            <p class="nav-label">カテゴリ</p>
+            <a href="../main/formation_list.html" class="sidebar-link">編成一覧</a>
+            <a href="./tools_top.html" class="sidebar-link">便利ツール一覧</a>
+            <a href="../arena/arena_top.html" class="sidebar-link">アリーナ</a>
+            <a href="../space_invasion/space_invasion_top.html" class="sidebar-link">宇宙侵攻</a>
+            <a href="../endless_growth/endless_growth_top.html" class="sidebar-link">無限の成長</a>
+
+            <p class="nav-label">おすすめ記事</p>
+            <div id="sidebarArticleList"></div>
+
+            <p class="nav-label">その他</p>
+            <a href="../board.html" class="sidebar-link">雑談・質問掲示板</a>
+        </nav>
+    </aside>
+
+    <!-- メインコンテンツ -->
+    <main class="container">
+
+        <!-- 1. カテゴリグリッド -->
+        <section id="sec-category" class="category-section">
+            <div class="category-grid">
+                <a href="../../index.html" class="category-cell">トップ</a>
+                <a href="../main/formation_list.html" class="category-cell">編成一覧</a>
+                <a href="../tools/tools_top.html" class="category-cell">便利ツール一覧</a>
+                <a href="../arena/arena_top.html" class="category-cell">アリーナ</a>
+                <a href="../space_invasion/space_invasion_top.html" class="category-cell">宇宙侵攻</a>
+                <a href="../endless_growth/endless_growth_top.html" class="category-cell">無限の成長</a>
+            </div>
+        </section>
+
+        <div class="content-body">
+
+            <!-- パンくずリスト -->
+            <nav class="breadcrumb" aria-label="パンくずリスト">
+                <a href="../../index.html">ホーム</a>
+                <span>›</span>
+                <a href="./tools_top.html">便利ツール一覧</a>
+                <span>›</span>
+                <span>ガチャ確率計算機</span>
+            </nav>
+
+            <!-- ツール本体 -->
+            <article class="article-body">
+                <header class="entry-header">
+                    <div class="entry-meta">
+                        <div class="article-tags">
+                            <span class="article-tag">ツール</span>
+                        </div>
+                        <time class="article-date">更新：2026/12/20</time>
+                    </div>
+                    <h1 class="entry-title">ガチャ確率計算機</h1>
+                </header>
+
+                <div class="calc-box">
+
+                    <!-- 1. ガチャ種類・レベル設定 -->
+                    <div class="calc-field">
+                        <span class="calc-label">1. ガチャの種類とレベル</span>
+                        <div class="gacha-type-tabs" id="gachaTypeTabs">
+                            <button type="button" class="calc-mode-btn active" data-type="equip">装備</button>
+                            <button type="button" class="calc-mode-btn" data-type="skill">スキル</button>
+                            <button type="button" class="calc-mode-btn" data-type="companion">仲間</button>
+                        </div>
+
+                        <div class="gacha-lv-row">
+                            <span class="calc-sublabel">召喚レベル：</span>
+                            <div class="asc-stepper">
+                                <button type="button" id="lvMinusBtn" class="asc-step-btn">−</button>
+                                <input type="number" id="gachaLevelInput" class="asc-lv-input" value="10" min="1" max="20" inputmode="numeric" />
+                                <button type="button" id="lvPlusBtn" class="asc-step-btn">＋</button>
+                            </div>
+                            <span class="calc-unit">Lv (1〜20)</span>
+                        </div>
+
+                        <!-- 現在のレベルの排出率プレビュー -->
+                        <div class="gacha-rates-preview" id="ratesPreview"></div>
+                    </div>
+
+                    <!-- 2. 狙う対象とほしい個数 -->
+                    <div class="calc-field">
+                        <span class="calc-label">2. 狙う対象とほしい個数</span>
+                        <div class="calc-mode-tabs" id="targetModeTabs">
+                            <button type="button" class="calc-mode-btn active" data-tmode="item">アイテム指定</button>
+                            <button type="button" class="calc-mode-btn" data-tmode="rarity">レア度指定</button>
+                        </div>
+
+                        <!-- アイテム指定エリア -->
+                        <div id="targetItemBox" class="gacha-target-box">
+                            <div class="gacha-item-filters">
+                                <select id="filterRaritySelect" class="asc-select" aria-label="レア度で絞り込み">
+                                    <option value="all">全レア度</option>
+                                    <option value="コモン">コモン</option>
+                                    <option value="アンコモン">アンコモン</option>
+                                    <option value="レア">レア</option>
+                                    <option value="エピック">エピック</option>
+                                    <option value="レジェンダリー">レジェンダリー</option>
+                                    <option value="神話">神話</option>
+                                    <option value="超越">超越</option>
+                                </select>
+                                <input type="text" id="filterItemText" class="asc-add-input" placeholder="アイテム名で検索..." />
+                            </div>
+                            <select id="targetItemSelect" class="asc-select gacha-full-select" aria-label="狙うアイテム"></select>
+                        </div>
+
+                        <!-- レア度指定エリア -->
+                        <div id="targetRarityBox" class="gacha-target-box hidden">
+                            <select id="targetRaritySelect" class="asc-select gacha-full-select" aria-label="狙うレア度">
+                                <option value="コモン">コモン</option>
+                                <option value="アンコモン">アンコモン</option>
+                                <option value="レア">レア</option>
+                                <option value="エピック" selected>エピック</option>
+                                <option value="レジェンダリー">レジェンダリー</option>
+                                <option value="神話">神話</option>
+                                <option value="超越">超越</option>
+                            </select>
+                        </div>
+
+                        <!-- 1回あたりの確率とほしい個数 -->
+                        <div class="gacha-prob-bar">
+                            <div class="gacha-single-prob">
+                                1回あたりの排出率：<strong id="singleProbText">0%</strong>
+                                <span id="singleFracText" class="section-note"></span>
+                            </div>
+                            <div class="gacha-want-row">
+                                <label for="wantCountInput" class="calc-sublabel">ほしい個数：</label>
+                                <div class="asc-stepper">
+                                    <button type="button" id="wantMinusBtn" class="asc-step-btn">−</button>
+                                    <input type="number" id="wantCountInput" class="asc-lv-input" value="1" min="1" max="999" inputmode="numeric" />
+                                    <button type="button" id="wantPlusBtn" class="asc-step-btn">＋</button>
+                                </div>
+                                <span class="calc-unit">個以上</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3-A. 手持ちジェム / ガチャ回数からの確率計算 -->
+                    <div class="calc-result-box">
+                        <div class="gacha-card-header">
+                            <span class="calc-result-label">① ジェム・回数から排出確率を計算</span>
+                        </div>
+
+                        <div class="calc-mode-tabs gacha-sub-tabs" id="budgetModeTabs">
+                            <button type="button" class="calc-mode-btn active" data-bmode="gem">手持ちジェム (35連=1,500)</button>
+                            <button type="button" class="calc-mode-btn" data-bmode="pulls">ガチャ回数で直接指定</button>
+                        </div>
+
+                        <div id="gemInputBox" class="calc-input-row">
+                            <input type="number" id="gemInput" class="calc-input" value="15000" min="0" step="100" inputmode="numeric" />
+                            <span class="calc-unit">ジェム</span>
+                        </div>
+
+                        <div id="pullsInputBox" class="calc-input-row hidden">
+                            <input type="number" id="pullsInput" class="calc-input" value="350" min="0" inputmode="numeric" />
+                            <span class="calc-unit">回</span>
+                        </div>
+
+                        <div class="gacha-main-answer">
+                            <div class="calc-result-main">
+                                <span class="calc-result-label"><span id="resPullsCount">350</span>回引いて <span id="resWantA">1</span>個以上出る確率</span>
+                                <span class="calc-result-value"><strong id="resProbPct">0.00</strong> %</span>
+                            </div>
+                            <div class="calc-result-sub">
+                                <span id="resSetInfo">35連 × 10回（余り 0ジェム）</span>
+                                <span>期待値：<strong id="resExpected">0.00</strong> 個</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3-B. 目標確率(n%)に必要なガチャ回数・ジェム数の逆算 -->
+                    <div class="calc-result-box">
+                        <div class="gacha-card-header">
+                            <span class="calc-result-label">② 目標確率(n%)に必要な回数・ジェム</span>
+                        </div>
+
+                        <div class="calc-input-row">
+                            <input type="number" id="targetPctInput" class="calc-input" value="80" min="0.01" max="99.99" step="any" inputmode="decimal" />
+                            <span class="calc-unit">% の確率で <span id="resWantB">1</span>個以上出す</span>
+                        </div>
+
+                        <div class="calc-quick-btns gacha-pct-btns">
+                            <button type="button" class="calc-qbtn gacha-pct-qbtn" data-pct="50">50%</button>
+                            <button type="button" class="calc-qbtn gacha-pct-qbtn" data-pct="80">80%</button>
+                            <button type="button" class="calc-qbtn gacha-pct-qbtn" data-pct="90">90%</button>
+                            <button type="button" class="calc-qbtn gacha-pct-qbtn" data-pct="95">95%</button>
+                        </div>
+
+                        <div class="gacha-main-answer">
+                            <div class="calc-result-main">
+                                <span class="calc-result-label">必要なジェム（35連単位）</span>
+                                <span class="calc-result-value"><strong id="reqGems">0</strong> ジェム</span>
+                            </div>
+                            <div class="calc-result-sub">
+                                <span>理論必要回数：<strong id="reqExactPulls">0</strong> 回</span>
+                                <span>35連換算：<strong id="reqSets">0</strong> 回（<span id="reqActualPulls">0</span>連）</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 記事下の戻るボタン -->
+                <div class="article-footer-nav">
+                    <a href="../../index.html" class="back-btn">← トップページへ戻る</a>
+                </div>
+            </article>
+
+            <!-- コメント欄 -->
+            <section class="section" id="sec-comments">
+                <div class="section-header">
+                    <h2 class="section-title">コメント・情報提供</h2>
+                    <span id="commentCount" class="section-note">読み込み中...</span>
+                </div>
+
+                <form id="commentForm" class="comment-form">
+                    <input type="text" id="commentAuthor" placeholder="名前（省略可：名無しのスライム）" maxlength="20" />
+                    <textarea id="commentBody" rows="3" placeholder="コメントを入力（300文字まで）" maxlength="300" required></textarea>
+                    <div class="comment-form-footer">
+                        <span id="commentError" class="comment-error"></span>
+                        <button type="submit" id="commentSubmitBtn" class="copy-btn">投稿する</button>
+                    </div>
+                </form>
+
+                <div id="commentList" class="list-box"></div>
+            </section>
+
+            <!-- おすすめ記事 -->
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">おすすめ記事</h2>
+                </div>
+                <div class="list-box" id="recommendedList"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>スライム伝説攻略（非公式ファンサイト）</p>
+    </footer>
+
+    <script src="../../assets/js/articles_data.js"></script>
+    <script src="../../assets/js/script.js"></script>
+
+    <!-- ガチャ確率計算スクリプト -->
+    <script>
+                document.addEventListener("DOMContentLoaded", () => {
+                    const RARITIES = ["コモン", "アンコモン", "レア", "エピック", "レジェンダリー", "神話", "超越"];
+
+                    // レベル1〜20ごとの各レア度排出率（%）
+                    const LEVEL_RATES = {
+                        1:  [100.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000],
+                        2:  [75.0000, 25.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000],
+                        3:  [47.0000, 43.0000, 10.0000, 0.0000, 0.0000, 0.0000, 0.0000],
+                        4:  [19.0000, 56.0000, 23.0000, 2.0000, 0.0000, 0.0000, 0.0000],
+                        5:  [20.2400, 45.0000, 28.7000, 6.0000, 0.0600, 0.0000, 0.0000],
+                        6:  [19.8900, 31.0000, 37.0000, 12.0000, 0.0900, 0.0200, 0.0000],
+                        7:  [19.8399, 22.0000, 34.0000, 24.0000, 0.1200, 0.0400, 0.0001],
+                        8:  [7.6795, 18.0000, 29.0000, 45.0000, 0.2400, 0.0800, 0.0005],
+                        9:  [7.3580, 10.0000, 22.0000, 60.0000, 0.4800, 0.1600, 0.0020],
+                        10: [9.2100, 9.5000, 10.0000, 70.0000, 0.9600, 0.3200, 0.0100],
+                        11: [10.0514, 10.0514, 11.1682, 67.0092, 1.1168, 0.5584, 0.04],
+                        12: [10.0469, 9.4887, 11.1632, 66.9792, 1.3396, 0.89, 0.0893],
+                        13: [10.0761, 9.5163, 10.6359, 67.1742, 1.3435, 1.1196, 0.1343],
+                        14: [10.5200, 9.8027, 10.7591, 65.7501, 1.7932, 1.1955, 0.1793],
+                        15: [10.6717, 10.0439, 11.2994, 62.7746, 3.7665, 1.2555, 0.1883],
+                        16: [10.3810, 9.7704, 10.9917, 61.0650, 6.1065, 1.4656, 0.2198],
+                        17: [9.8160, 9.5706, 11.0429, 55.2147, 12.2699, 1.8405, 0.2454],
+                        18: [9.7776, 9.5331, 10.9998, 48.8878, 18.33, 2.2000, 0.2689],
+                        19: [9.2342, 9.2342, 11.08, 43.0928, 24.6245, 2.4624, 0.2709],
+                        20: [8.7566, 8.5064, 10.6330, 37.5281, 31.2735, 3.0023, 0.3002]
+                    };
+
+                    // 全アイテム一覧（種類別・レア度別）
+                    const ITEMS = {
+                        equip: {
+                            "コモン": ["こん棒", "木剣", "斧", "略奪した弓", "鎌", "木の葉", "小石", "ホワイトデイジー", "コットンボール", "どんぐり"],
+                            "アンコモン": ["短剣", "槍", "マーガレット", "おじいさんの遺産", "ロングソード", "ラッコの貝", "草原の甲羅", "砂漠の甲羅", "トゲの甲羅", "カタツムリの殻"],
+                            "レア": ["スライム弓", "スライムハンマー", "スライムステッキ", "ハンドメイドステッキ", "クリスタルワンド", "フェンスの欠片", "スポンジ", "盾", "レザーカバン", "背もたれのない椅子"],
+                            "エピック": ["ブランダーバス", "愛の伝道師", "クラッシャー", "アメシスト", "フロストソード", "鏡", "フライパン", "車輪", "ラフレシア", "スケルトントップス"],
+                            "レジェンダリー": ["ショーテル", "邪悪な意志", "グレーター", "儀式用のトランペット", "ヒル", "人類滅亡のお守り", "ハチの巣", "ドリアン", "青い多面体", "親知らず"],
+                            "神話": ["ゴールデンハルバード", "スターロッド", "死神の鎌", "ウル", "ニャンワンド", "ウロボロス", "ハリネズミ", "コオロギのマント", "冷めたピザ", "卵"],
+                            "超越": ["ハープーンランチャー", "外界ののこぎり", "ニュービーワンド", "ウィザードワンド", "魔王ワンド", "魔王の感謝碑", "図鑑のコピー", "旗", "外界のボックス", "扇子"]
+                        },
+                        skill: {
+                            "コモン": ["魔法の球体", "コインミサイル", "スライムプレス"],
+                            "アンコモン": ["憤怒", "エッグスロー", "雷"],
+                            "レア": ["死神", "ヒドラ召喚", "ゴブリン突撃隊"],
+                            "エピック": ["メテオ", "爆弾コウモリ", "爆弾スライム"],
+                            "レジェンダリー": ["発火", "悪霊", "威嚇"],
+                            "神話": ["バードアタック", "雪嵐", "黒雲"],
+                            "超越": ["輝く彗星", "魔王降臨", "勇士破壊者", "鬼火", "クジラの踊り"]
+                        },
+                        companion: {
+                            "コモン": ["バーディー", "チッキー", "ニャオ", "ベティ", "ビックバーディー", "ゴブリン"],
+                            "アンコモン": ["ノロリ", "クロギ", "ドローシア", "ブルー", "ノッス", "プリンス"],
+                            "レア": ["ミロギ", "スカーレット", "シュロ", "ビートル", "プリッキー", "アルピ"],
+                            "エピック": ["ニッキー", "キンギョ", "シマニャン", "クリスピー", "青い鳥", "コムリド"],
+                            "レジェンダリー": ["スパイキー", "シロッチ", "シンバ", "ボルト", "ガマ", "ヘマー"],
+                            "神話": ["スノウ", "クロッチ", "バーディーの兄貴", "コイル", "アイスロッグ", "ジニ"],
+                            "超越": ["ボギー", "鉄ガエル", "イギニ", "怪物魚", "ピッコロギ", "ゲルド"]
+                        }
+                    };
+
+                    // 状態
+                    let gachaType = "equip";   // equip | skill | companion
+                    let targetMode = "item";   // item | rarity
+                    let budgetMode = "gem";    // gem | pulls
+
+                    // UI要素
+                    const gachaTypeBtns = document.querySelectorAll("#gachaTypeTabs .calc-mode-btn");
+                    const gachaLevelInput = document.getElementById("gachaLevelInput");
+                    const lvMinusBtn = document.getElementById("lvMinusBtn");
+                    const lvPlusBtn = document.getElementById("lvPlusBtn");
+                    const ratesPreview = document.getElementById("ratesPreview");
+
+                    const targetModeBtns = document.querySelectorAll("#targetModeTabs .calc-mode-btn");
+                    const targetItemBox = document.getElementById("targetItemBox");
+                    const targetRarityBox = document.getElementById("targetRarityBox");
+                    const filterRaritySelect = document.getElementById("filterRaritySelect");
+                    const filterItemText = document.getElementById("filterItemText");
+                    const targetItemSelect = document.getElementById("targetItemSelect");
+                    const targetRaritySelect = document.getElementById("targetRaritySelect");
+
+                    const singleProbText = document.getElementById("singleProbText");
+                    const singleFracText = document.getElementById("singleFracText");
+
+                    const wantCountInput = document.getElementById("wantCountInput");
+                    const wantMinusBtn = document.getElementById("wantMinusBtn");
+                    const wantPlusBtn = document.getElementById("wantPlusBtn");
+
+                    const budgetModeBtns = document.querySelectorAll("#budgetModeTabs .calc-mode-btn");
+                    const gemInputBox = document.getElementById("gemInputBox");
+                    const pullsInputBox = document.getElementById("pullsInputBox");
+                    const gemInput = document.getElementById("gemInput");
+                    const pullsInput = document.getElementById("pullsInput");
+
+                    const resPullsCount = document.getElementById("resPullsCount");
+                    const resWantA = document.getElementById("resWantA");
+                    const resProbPct = document.getElementById("resProbPct");
+                    const resSetInfo = document.getElementById("resSetInfo");
+                    const resExpected = document.getElementById("resExpected");
+
+                    const targetPctInput = document.getElementById("targetPctInput");
+                    const resWantB = document.getElementById("resWantB");
+                    const pctQuickBtns = document.querySelectorAll(".gacha-pct-qbtn");
+                    const reqGems = document.getElementById("reqGems");
+                    const reqExactPulls = document.getElementById("reqExactPulls");
+                    const reqSets = document.getElementById("reqSets");
+                    const reqActualPulls = document.getElementById("reqActualPulls");
+
+                    // ===== 数学関数（高精度二項分布 P(X >= k)） =====
+                    // N回引いて、確率pの事象がk個以上起きる確率を返す
+                    function probAtLeastK(N, k, p) {
+                        if (k <= 0) return 1;
+                        if (p <= 0 || N < k) return 0;
+                        if (p >= 1) return 1;
+
+                        // k = 1 のときは対数精度を最大化した専用式
+                        if (k === 1) {
+                            return -Math.expm1(N * Math.log1p(-p));
+                        }
+
+                        const logP = Math.log(p);
+                        const logQ = Math.log1p(-p);
+
+                        // log(C(N, i)) を効率よく計算するために逐次更新する
+                        // 期待値 N*p < k のときは i=k から上に足し、それ以外は 1 - sum(i=0..k-1) を使う
+                        if (N * p < k) {
+                            // P(X = k) の対数を計算
+                            let logComb = 0;
+                            for (let j = 0; j < k; j++) {
+                                logComb += Math.log(N - j) - Math.log(j + 1);
+                            }
+                            let logTerm = logComb + k * logP + (N - k) * logQ;
+                            let sum = Math.exp(logTerm);
+                            let curProb = sum;
+
+                            for (let i = k; i < N; i++) {
+                                // P(X=i+1) = P(X=i) * ((N-i)/(i+1)) * (p/(1-p))
+                                const ratio = ((N - i) / (i + 1)) * (p / (1 - p));
+                                curProb *= ratio;
+                                sum += curProb;
+                                if (curProb < 1e-15 && ratio < 1) break;
+                            }
+                            return Math.min(1, Math.max(0, sum));
+                        } else {
+                            // 1 - sum(i=0..k-1)
+                            let logComb = 0;
+                            let sumLess = 0;
+                            for (let i = 0; i < k; i++) {
+                                if (i > 0) {
+                                    logComb += Math.log(N - i + 1) - Math.log(i);
+                                }
+                                const term = Math.exp(logComb + i * logP + (N - i) * logQ);
+                                sumLess += term;
+                            }
+                            return Math.min(1, Math.max(0, 1 - sumLess));
+                        }
+                    }
+
+                    // 目標確率 targetProb (0 < targetProb < 1) で k個以上出すための最小ガチャ回数 N
+                    function minPullsForTarget(k, p, targetProb) {
+                        if (p <= 0) return null;
+                        if (p >= 1) return k;
+                        if (targetProb <= 0) return k;
+                        if (targetProb >= 1) return null;
+
+                        if (k === 1) {
+                            return Math.max(1, Math.ceil(Math.log1p(-targetProb) / Math.log1p(-p)));
+                        }
+
+                        // 二分探索の上限を探す
+                        let lo = k;
+                        let hi = Math.max(k, Math.ceil(k / p));
+                        const MAX_CAP = 100000000; // 1億回上限
+                        while (probAtLeastK(hi, k, p) < targetProb) {
+                            lo = hi;
+                            hi *= 2;
+                            if (hi > MAX_CAP) {
+                                if (probAtLeastK(MAX_CAP, k, p) < targetProb) return Infinity;
+                                hi = MAX_CAP;
+                                break;
+                            }
+                        }
+
+                        while (lo < hi) {
+                            const mid = Math.floor((lo + hi) / 2);
+                            if (probAtLeastK(mid, k, p) >= targetProb) {
+                                hi = mid;
+                            } else {
+                                lo = mid + 1;
+                            }
+                        }
+                        return lo;
+                    }
+
+                    // アイテムセレクト一覧を再構築
+                    function rebuildItemSelect() {
+                        const rarityFilter = filterRaritySelect.value;
+                        const kw = filterItemText.value.trim().toLowerCase();
+                        const prevVal = targetItemSelect.value;
+
+                        targetItemSelect.innerHTML = "";
+                        const typeItems = ITEMS[gachaType];
+                        let count = 0;
+
+                        RARITIES.forEach((r) => {
+                            if (rarityFilter !== "all" && rarityFilter !== r) return;
+                            const list = typeItems[r] || [];
+                            list.forEach((name) => {
+                                if (kw && !name.toLowerCase().includes(kw)) return;
+                                const opt = document.createElement("option");
+                                opt.value = `${r}::${name}`;
+                                opt.textContent = `[${r}] ${name}`;
+                                targetItemSelect.appendChild(opt);
+                                count++;
+                            });
+                        });
+
+                        if (count === 0) {
+                            const opt = document.createElement("option");
+                            opt.value = "";
+                            opt.textContent = "該当するアイテムがありません";
+                            targetItemSelect.appendChild(opt);
+                        } else if (prevVal && Array.from(targetItemSelect.options).some((o) => o.value === prevVal)) {
+                            targetItemSelect.value = prevVal;
+                        }
+                    }
+
+                    // 現在のレベル取得（1〜20）
+                    function getLevel() {
+                        let lv = parseInt(gachaLevelInput.value, 10);
+                        if (isNaN(lv) || lv < 1) lv = 1;
+                        if (lv > 20) lv = 20;
+                        return lv;
+                    }
+
+                    // 1回あたりの排出確率 p（0〜1）を取得
+                    function getSingleProb() {
+                        const lv = getLevel();
+                        const rates = LEVEL_RATES[lv];
+
+                        let targetRarity = "";
+                        let divisor = 1;
+
+                        if (targetMode === "rarity") {
+                            targetRarity = targetRaritySelect.value;
+                            divisor = 1;
+                        } else {
+                            const val = targetItemSelect.value;
+                            if (!val) return 0;
+                            targetRarity = val.split("::")[0];
+                            const list = ITEMS[gachaType][targetRarity] || [];
+                            divisor = list.length || 1;
+                        }
+
+                        const rIdx = RARITIES.indexOf(targetRarity);
+                        if (rIdx < 0) return 0;
+
+                        const rarityRatePct = rates[rIdx];
+                        return (rarityRatePct / 100) / divisor;
+                    }
+
+                    function renderRatesPreview(lv) {
+                        const rates = LEVEL_RATES[lv];
+                        ratesPreview.innerHTML = "";
+                        RARITIES.forEach((r, idx) => {
+                            const span = document.createElement("span");
+                            span.className = "gacha-rate-chip";
+                            span.textContent = `${r}: ${rates[idx].toFixed(4).replace(/\.?0+$/, "")}%`;
+                            ratesPreview.appendChild(span);
+                        });
+                    }
+
+                    function formatProbPercent(prob) {
+                        const pct = prob * 100;
+                        if (pct === 0) return "0";
+                        if (pct >= 99.995 && pct < 100) return "99.999";
+                        if (pct >= 1) return pct.toFixed(2);
+                        if (pct >= 0.01) return pct.toFixed(3);
+                        return pct.toFixed(5);
+                    }
+
+                    function calculate() {
+                        const lv = getLevel();
+                        lvMinusBtn.disabled = lv <= 1;
+                        lvPlusBtn.disabled = lv >= 20;
+                        renderRatesPreview(lv);
+
+                        const p = getSingleProb();
+                        singleProbText.textContent = `${formatProbPercent(p)}%`;
+                        if (p > 0 && p < 1) {
+                            const inv = Math.round(1 / p);
+                            singleFracText.textContent = `（約 1 / ${inv.toLocaleString()} 回）`;
+                        } else if (p >= 1) {
+                            singleFracText.textContent = "（確定）";
+                        } else {
+                            singleFracText.textContent = "（このレベルでは排出されません）";
+                        }
+
+                        let want = parseInt(wantCountInput.value, 10);
+                        if (isNaN(want) || want < 1) want = 1;
+                        wantMinusBtn.disabled = want <= 1;
+                        resWantA.textContent = want.toLocaleString();
+                        resWantB.textContent = want.toLocaleString();
+
+                        // ① ジェム・回数からの計算
+                        let N = 0;
+                        if (budgetMode === "gem") {
+                            const rawGem = parseInt(gemInput.value, 10);
+                            const gems = isNaN(rawGem) || rawGem < 0 ? 0 : rawGem;
+                            const sets = Math.floor(gems / 1500);
+                            const remainGem = gems % 1500;
+                            N = sets * 35;
+                            resSetInfo.textContent = `35連 × ${sets.toLocaleString()}回（余り ${remainGem.toLocaleString()}ジェム）`;
+                        } else {
+                            const rawPulls = parseInt(pullsInput.value, 10);
+                            N = isNaN(rawPulls) || rawPulls < 0 ? 0 : rawPulls;
+                            const neededSets = Math.ceil(N / 35);
+                            resSetInfo.textContent = `35連換算：約 ${(neededSets * 1500).toLocaleString()} ジェム分`;
+                        }
+
+                        const prob = probAtLeastK(N, want, p);
+                        const expected = N * p;
+                        resPullsCount.textContent = N.toLocaleString();
+                        resProbPct.textContent = formatProbPercent(prob);
+                        resExpected.textContent = expected >= 10
+                            ? expected.toFixed(1)
+                            : expected.toFixed(3);
+
+                        // ② 目標確率(n%)に必要な回数・ジェム数の逆算
+                        let targetPct = parseFloat(targetPctInput.value);
+                        if (isNaN(targetPct) || targetPct <= 0) targetPct = 0.01;
+                        if (targetPct >= 100) targetPct = 99.99;
+
+                        const reqN = minPullsForTarget(want, p, targetPct / 100);
+                        if (reqN === null || reqN === Infinity) {
+                            reqGems.textContent = p === 0 ? "排出なし" : "1億回超";
+                            reqExactPulls.textContent = "-";
+                            reqSets.textContent = "-";
+                            reqActualPulls.textContent = "-";
+                        } else {
+                            const sets = Math.ceil(reqN / 35);
+                            const gems = sets * 1500;
+                            reqGems.textContent = gems.toLocaleString();
+                            reqExactPulls.textContent = reqN.toLocaleString();
+                            reqSets.textContent = sets.toLocaleString();
+                            reqActualPulls.textContent = (sets * 35).toLocaleString();
+                        }
+                    }
+
+                    // イベント設定
+                    gachaTypeBtns.forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            gachaTypeBtns.forEach((b) => b.classList.remove("active"));
+                            btn.classList.add("active");
+                            gachaType = btn.dataset.type;
+                            filterRaritySelect.value = "all";
+                            filterItemText.value = "";
+                            rebuildItemSelect();
+                            calculate();
+                        });
+                    });
+
+                    lvMinusBtn.addEventListener("click", () => {
+                        const lv = getLevel();
+                        if (lv > 1) {
+                            gachaLevelInput.value = lv - 1;
+                            calculate();
+                        }
+                    });
+
+                    lvPlusBtn.addEventListener("click", () => {
+                        const lv = getLevel();
+                        if (lv < 20) {
+                            gachaLevelInput.value = lv + 1;
+                            calculate();
+                        }
+                    });
+
+                    gachaLevelInput.addEventListener("input", () => {
+                        if (gachaLevelInput.value === "") return;
+                        calculate();
+                    });
+                    gachaLevelInput.addEventListener("blur", () => {
+                        gachaLevelInput.value = getLevel();
+                        calculate();
+                    });
+
+                    targetModeBtns.forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            targetModeBtns.forEach((b) => b.classList.remove("active"));
+                            btn.classList.add("active");
+                            targetMode = btn.dataset.tmode;
+                            targetItemBox.classList.toggle("hidden", targetMode !== "item");
+                            targetRarityBox.classList.toggle("hidden", targetMode !== "rarity");
+                            calculate();
+                        });
+                    });
+
+                    filterRaritySelect.addEventListener("change", () => {
+                        rebuildItemSelect();
+                        calculate();
+                    });
+                    filterItemText.addEventListener("input", () => {
+                        rebuildItemSelect();
+                        calculate();
+                    });
+                    targetItemSelect.addEventListener("change", calculate);
+                    targetRaritySelect.addEventListener("change", calculate);
+
+                    wantMinusBtn.addEventListener("click", () => {
+                        const w = parseInt(wantCountInput.value, 10) || 1;
+                        if (w > 1) {
+                            wantCountInput.value = w - 1;
+                            calculate();
+                        }
+                    });
+                    wantPlusBtn.addEventListener("click", () => {
+                        const w = parseInt(wantCountInput.value, 10) || 1;
+                        wantCountInput.value = w + 1;
+                        calculate();
+                    });
+                    wantCountInput.addEventListener("input", () => {
+                        if (wantCountInput.value === "") return;
+                        calculate();
+                    });
+                    wantCountInput.addEventListener("blur", () => {
+                        let w = parseInt(wantCountInput.value, 10);
+                        if (isNaN(w) || w < 1) w = 1;
+                        wantCountInput.value = w;
+                        calculate();
+                    });
+
+                    budgetModeBtns.forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            budgetModeBtns.forEach((b) => b.classList.remove("active"));
+                            btn.classList.add("active");
+                            budgetMode = btn.dataset.bmode;
+                            gemInputBox.classList.toggle("hidden", budgetMode !== "gem");
+                            pullsInputBox.classList.toggle("hidden", budgetMode !== "pulls");
+                            calculate();
+                        });
+                    });
+
+                    gemInput.addEventListener("input", calculate);
+                    pullsInput.addEventListener("input", calculate);
+                    targetPctInput.addEventListener("input", calculate);
+
+                    pctQuickBtns.forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            targetPctInput.value = btn.dataset.pct;
+                            calculate();
+                        });
+                    });
+
+                    // 初期表示（デフォルト：装備Lv10・エピックあたりを選びやすい状態に）
+                    rebuildItemSelect();
+                    calculate();
+                });
+    </script>
+</body>
+</html>
