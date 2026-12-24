@@ -44,5 +44,41 @@ window.ALL_ARTICLES = [
         featured: false,
         recommend: true,
         sidebar: false
+    },
+    {
+        title: "スライム昇級最適化ツール",
+        tags: ["ツール"],
+        date: "2026/12/20",
+        url: "articles/tools/formation_optimizer.html",
+        featured: false,
+        recommend: false,
+        sidebar: false
+    },
+    {
+        title: "指輪オプション最適化ツール",
+        tags: ["ツール", "指輪"],
+        date: "2026/12/20",
+        url: "articles/tools/ring_optimizer.html",
+        featured: false,
+        recommend: false,
+        sidebar: false
+    },
+    {
+        title: "占星術ラッシュ最大観測回数計算機",
+        tags: ["ツール", "占星術"],
+        date: "2026/12/20",
+        url: "articles/tools/astrology_rush.html",
+        featured: false,
+        recommend: false,
+        sidebar: false
+    },
+    {
+        title: "ガチャ確率計算機",
+        tags: ["ツール"],
+        date: "2026/12/20",
+        url: "articles/tools/gacha_calc.html",
+        featured: true,
+        recommend: true,
+        sidebar: false
     }
 ];
