@@ -32,9 +32,9 @@ window.ALL_ARTICLES = [
         tags: ["ツール"],
         date: "2026/12/20",
         url: "articles/tools/tools_top.html",
-        featured: false,
-        recommend: false,
-        sidebar: false
+        featured: true,
+        recommend: true,
+        sidebar: true
     },
     {
         title: "雑談・質問掲示板",
@@ -42,7 +42,7 @@ window.ALL_ARTICLES = [
         date: "2026/12/20",
         url: "articles/board.html",
         featured: false,
-        recommend: true,
+        recommend: false,
         sidebar: false
     },
     {
@@ -77,6 +77,15 @@ window.ALL_ARTICLES = [
         tags: ["ツール"],
         date: "2026/12/20",
         url: "articles/tools/gacha_calc.html",
+        featured: false,
+        recommend: false,
+        sidebar: false
+    },
+    {
+        title: "占星術最適化ツール",
+        tags: ["ツール", "占星術"],
+        date: "2026/12/20",
+        url: "articles/tools/astrology_optimizer.html",
         featured: true,
         recommend: true,
         sidebar: false

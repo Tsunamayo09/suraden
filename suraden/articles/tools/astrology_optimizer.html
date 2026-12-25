@@ -1,0 +1,1379 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>占星術最適化ツール | スライム伝説攻略</title>
+    <meta name="description" content="スライムの昇級効果、スキル・仲間の合計所持効果が最大になるように、占星術の各星に最適なアイテムを自動割り当てするツールです。">
+    <script>if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");</script>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+
+    <!-- 固定ヘッダー -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="../../index.html" class="logo">スライム伝説攻略</a>
+
+            <button id="openSearchBtn" class="header-search-btn" aria-label="記事を検索">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>記事を検索...</span>
+            </button>
+
+            <div class="header-actions">
+                <button id="themeToggleBtn" class="header-btn" aria-label="テーマ切替" title="ダークモード切替">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button id="openSidebarBtn" class="header-btn menu-btn" aria-label="メニューを開く">メニュー</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 上から降りてくる検索パネル -->
+    <div id="searchOverlay" class="search-overlay"></div>
+    <div id="searchDrawer" class="search-drawer" aria-hidden="true">
+        <div class="search-drawer-inner">
+            <div class="search-drawer-top">
+                <div class="search-drawer-input-wrap">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="drawerSearchInput" placeholder="キーワードを入力（例：編成、アリーナ）" />
+                </div>
+                <button id="closeSearchBtn" class="header-btn" aria-label="検索を閉じる">✕</button>
+            </div>
+
+            <div class="search-drawer-tags" id="drawerTags">
+                <button class="tag-btn active" data-tag="all">すべて</button>
+                <button class="tag-btn" data-tag="編成">編成</button>
+                <span id="drawerResultCount" class="drawer-count">0件</span>
+            </div>
+
+            <div id="drawerResultList" class="list-box drawer-result-list"></div>
+        </div>
+    </div>
+
+    <!-- 右側サイドバー -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+        <div class="sidebar-header">
+            <span class="sidebar-title">メニュー</span>
+            <button id="closeSidebarBtn" class="header-btn" aria-label="閉じる">✕</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-label">ホームへ移動</p>
+            <a href="../../index.html" class="sidebar-link">トップページ</a>
+            <a href="../../index.html#sec-coupon" class="sidebar-link">有効なクーポンコード</a>
+            <a href="../../index.html#sec-tools" class="sidebar-link">便利ツール</a>
+
+            <p class="nav-label">カテゴリ</p>
+            <a href="../main/formation_list.html" class="sidebar-link">編成一覧</a>
+            <a href="./tools_top.html" class="sidebar-link">便利ツール一覧</a>
+            <a href="../arena/arena_top.html" class="sidebar-link">アリーナ</a>
+            <a href="../space_invasion/space_invasion_top.html" class="sidebar-link">宇宙侵攻</a>
+            <a href="../endless_growth/endless_growth_top.html" class="sidebar-link">無限の成長</a>
+
+            <p class="nav-label">おすすめ記事</p>
+            <div id="sidebarArticleList"></div>
+
+            <p class="nav-label">その他</p>
+            <a href="../board.html" class="sidebar-link">雑談・質問掲示板</a>
+        </nav>
+    </aside>
+
+    <!-- メインコンテンツ -->
+    <main class="container">
+
+        <!-- 1. カテゴリグリッド -->
+        <section id="sec-category" class="category-section">
+            <div class="category-grid">
+                <a href="../../index.html" class="category-cell">トップ</a>
+                <a href="../main/formation_list.html" class="category-cell">編成一覧</a>
+                <a href="../tools/tools_top.html" class="category-cell">便利ツール一覧</a>
+                <a href="../arena/arena_top.html" class="category-cell">アリーナ</a>
+                <a href="../space_invasion/space_invasion_top.html" class="category-cell">宇宙侵攻</a>
+                <a href="../endless_growth/endless_growth_top.html" class="category-cell">無限の成長</a>
+            </div>
+        </section>
+
+        <div class="content-body">
+
+            <!-- パンくずリスト -->
+            <nav class="breadcrumb" aria-label="パンくずリスト">
+                <a href="../../index.html">ホーム</a>
+                <span>›</span>
+                <a href="./tools_top.html">便利ツール一覧</a>
+                <span>›</span>
+                <span>占星術最適化ツール</span>
+            </nav>
+
+            <!-- ツール本体 -->
+            <article class="article-body">
+                <header class="entry-header">
+                    <div class="entry-meta">
+                        <div class="article-tags">
+                            <span class="article-tag">ツール</span>
+                            <span class="article-tag">占星術</span>
+                        </div>
+                        <time class="article-date">更新：2026/12/20</time>
+                    </div>
+                    <h1 class="entry-title">占星術最適化ツール</h1>
+                </header>
+
+                <div class="calc-box">
+
+                    <!-- 1. メインモード切替（3つの最適化対象） -->
+                    <div class="gacha-type-tabs" id="mainModeTabs">
+                        <button type="button" class="calc-mode-btn active" data-mode="slime">スライム昇級</button>
+                        <button type="button" class="calc-mode-btn" data-mode="skill">スキル所持</button>
+                        <button type="button" class="calc-mode-btn" data-mode="companion">仲間所持</button>
+                    </div>
+
+                    <!-- 2. 最適化結果エリア（常に上部に表示） -->
+                    <div class="calc-result-box">
+                        <div class="ast-score-grid">
+                            <div class="ast-score-item">
+                                <span class="ast-score-label">星なし（素の効果）</span>
+                                <span class="ast-score-val" id="scoreBase">100.00%</span>
+                            </div>
+                            <div class="ast-score-item">
+                                <span class="ast-score-label">最適化後の効果</span>
+                                <span class="ast-score-val"><strong id="scoreBest">100.00%</strong></span>
+                            </div>
+                            <div class="ast-score-item">
+                                <span class="ast-score-label">星による上昇率</span>
+                                <span class="ast-score-val" id="scoreGain">+0.00%</span>
+                            </div>
+                        </div>
+
+                        <div class="ast-result-header">
+                            <span class="calc-result-label" id="resultTitle">最適配置（スライム昇級効果）</span>
+                            <span class="section-note" id="resultCount">0 / 0 星</span>
+                        </div>
+
+                        <div id="resultList" class="ast-result-list"></div>
+                    </div>
+
+                    <!-- 3. 設定エリアのサブタブ（アイテム設定 / 星のLv設定） -->
+                    <div class="calc-mode-tabs" id="settingSubTabs">
+                        <button type="button" class="calc-mode-btn active" data-sub="items">① アイテム設定（所持・Lv・除外）</button>
+                        <button type="button" class="calc-mode-btn" data-sub="stars">② 星のLv設定（未所持は0）</button>
+                    </div>
+
+                    <!-- 3-A. アイテム設定パネル -->
+                    <div id="itemsPanel" class="ast-panel">
+                        <!-- スライム昇級計算機からの引き継ぎボタン（スライムモードのみ） -->
+                        <div id="slimeImportBox" class="ast-import-row">
+                            <button type="button" id="importAscBtn" class="calc-qbtn">昇級計算機の保存データを取り込む</button>
+                        </div>
+
+                        <!-- 一括設定 -->
+                        <div class="asc-bulk-box">
+                            <span class="calc-label">一括変更</span>
+                            <div class="asc-bulk-row" id="bulkItemRow"></div>
+                        </div>
+
+                        <!-- フィルター -->
+                        <div class="asc-filter-box">
+                            <input type="text" id="itemSearchInput" class="asc-search-input" placeholder="名前で絞り込み..." />
+                            <div class="asc-rank-tabs" id="itemFilterTabs"></div>
+                        </div>
+
+                        <!-- アイテムリスト -->
+                        <div class="list-box" id="itemList"></div>
+                    </div>
+
+                    <!-- 3-B. 星のLv設定パネル -->
+                    <div id="starsPanel" class="ast-panel hidden">
+                        <div class="asc-bulk-box">
+                            <span class="calc-label">このカテゴリの星を一括設定</span>
+                            <div class="asc-bulk-row">
+                                <button type="button" id="starsMaxAllBtn" class="copy-btn">すべて最大Lvにする</button>
+                                <button type="button" id="starsZeroAllBtn" class="asc-own-btn">すべてLv0（未所持）</button>
+                            </div>
+                        </div>
+                        <div class="list-box" id="starList"></div>
+                    </div>
+
+                </div>
+
+                <!-- 記事下の戻るボタン -->
+                <div class="article-footer-nav">
+                    <a href="../../index.html" class="back-btn">← トップページへ戻る</a>
+                </div>
+            </article>
+
+            <!-- コメント欄 -->
+            <section class="section" id="sec-comments">
+                <div class="section-header">
+                    <h2 class="section-title">コメント・情報提供</h2>
+                    <span id="commentCount" class="section-note">読み込み中...</span>
+                </div>
+
+                <form id="commentForm" class="comment-form">
+                    <input type="text" id="commentAuthor" placeholder="名前（省略可：名無しのスライム）" maxlength="20" />
+                    <textarea id="commentBody" rows="3" placeholder="コメントを入力（300文字まで）" maxlength="300" required></textarea>
+                    <div class="comment-form-footer">
+                        <span id="commentError" class="comment-error"></span>
+                        <button type="submit" id="commentSubmitBtn" class="copy-btn">投稿する</button>
+                    </div>
+                </form>
+
+                <div id="commentList" class="list-box"></div>
+            </section>
+
+            <!-- おすすめ記事 -->
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">おすすめ記事</h2>
+                </div>
+                <div class="list-box" id="recommendedList"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>スライム伝説攻略（非公式ファンサイト）</p>
+    </footer>
+
+    <div id="toast" class="toast">保存しました</div>
+
+    <script src="../../assets/js/articles_data.js"></script>
+    <script src="../../assets/js/astrology_data.js"></script>
+    <script src="../../assets/js/script.js"></script>
+
+    <!-- 占星術最適化エンジン & UIスクリプト -->
+    <!-- 占星術最適化エンジン & UIスクリプト -->
+    <script>
+                document.addEventListener("DOMContentLoaded", () => {
+                    const DATA = window.ASTROLOGY_DATA;
+                    if (!DATA) return;
+
+                    const STORAGE_KEY = "suraden_astrology_v1";
+                    const ASC_STORAGE_KEY = "suraden_slime_ascension_v1";
+
+                    // ===== 状態初期化 =====
+                    let userState = {
+                        slimes: {},
+                        skills: {},
+                        companions: {},
+                        stars: {}
+                    };
+
+                    let hadSavedData = false;
+                    try {
+                        const raw = localStorage.getItem(STORAGE_KEY);
+                        if (raw) {
+                            const parsed = JSON.parse(raw);
+                            userState = { ...userState, ...parsed };
+                            hadSavedData = true;
+                        }
+                    } catch (e) {}
+
+                    function minLvForAsc(asc) {
+                        if (asc <= 0) return 100;
+                        return Math.min(300, 100 + (asc - 1) * 20);
+                    }
+
+                    let ascSaved = null;
+                    try {
+                        const rawAsc = localStorage.getItem(ASC_STORAGE_KEY);
+                        if (rawAsc) ascSaved = JSON.parse(rawAsc);
+                    } catch (e) {}
+
+                    DATA.SLIMES.forEach((s) => {
+                        if (!userState.slimes[s.id]) {
+                            if (!hadSavedData && ascSaved && typeof ascSaved[s.id] === "number") {
+                                const ascVal = ascSaved[s.id];
+                                userState.slimes[s.id] = {
+                                    owned: ascVal >= 0,
+                                    lv: ascVal >= 0 ? minLvForAsc(ascVal) : 100,
+                                    asc: ascVal >= 0 ? ascVal : 0,
+                                    excluded: false
+                                };
+                            } else {
+                                userState.slimes[s.id] = { owned: true, lv: 100, asc: 0, excluded: false };
+                            }
+                        }
+                    });
+
+                    DATA.SKILLS.forEach((sk) => {
+                        if (!userState.skills[sk.id]) {
+                            userState.skills[sk.id] = { owned: true, lv: 100, excluded: false };
+                        }
+                    });
+
+                    DATA.COMPANIONS.forEach((cp) => {
+                        if (!userState.companions[cp.id]) {
+                            userState.companions[cp.id] = { owned: true, lv: 100, excluded: false };
+                        }
+                    });
+
+                    DATA.STARS.forEach((st) => {
+                        if (typeof userState.stars[st.id] !== "number") {
+                            userState.stars[st.id] = st.maxLv;
+                        }
+                    });
+
+                    function saveState() {
+                        try {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+                        } catch (e) {}
+                    }
+
+                    // ===== 3桁ごとのアルファベット＆％表記（1000 -> 1.00A, Zの次はAA） =====
+                    function getUnitSuffix(tier) {
+                        if (tier <= 0) return "";
+                        let res = "";
+                        let n = tier;
+                        while (n > 0) {
+                            n--;
+                            res = String.fromCharCode(65 + (n % 26)) + res;
+                            n = Math.floor(n / 26);
+                        }
+                        return res;
+                    }
+
+                    function formatAlphaNumFromLog10(log10Num) {
+                        if (!isFinite(log10Num)) return "0.00";
+                        if (log10Num < 3) {
+                            const val = Math.pow(10, log10Num);
+                            if (Number(val.toFixed(2)) >= 1000) {
+                                return "1.00A";
+                            }
+                            return val.toFixed(2);
+                        }
+                        let tier = Math.floor(log10Num / 3);
+                        let mantissa = Math.pow(10, log10Num - tier * 3);
+                        if (Number(mantissa.toFixed(2)) >= 1000) {
+                            tier++;
+                            mantissa /= 1000;
+                        }
+                        return `${mantissa.toFixed(2)}${getUnitSuffix(tier)}`;
+                    }
+
+                    function formatPercentFromMultLog10(log10Mult) {
+                        if (!isFinite(log10Mult)) return "100.00%";
+                        return `${formatAlphaNumFromLog10(log10Mult + 2)}%`;
+                    }
+
+                    function formatGainPercentFromLog10(log10Gain) {
+                        if (!isFinite(log10Gain) || log10Gain <= 1e-12) return "+0.00%";
+                        if (log10Gain < 10) {
+                            const incPct = (Math.pow(10, log10Gain) - 1) * 100;
+                            if (incPct <= 0) return "+0.00%";
+                            return `+${formatAlphaNumFromLog10(Math.log10(incPct))}%`;
+                        }
+                        return `+${formatAlphaNumFromLog10(log10Gain + 2)}%`;
+                    }
+
+                    // ===== スライム昇級加算効果（基礎100%を除いた分: 0回=0） =====
+                    function getSlimeAscBonus(rank, asc) {
+                        if (asc <= 0) return 0;
+                        if (rank === "A" || rank === "F") return (DATA.AF_ASCENSION_TABLE[asc] - 100) / 100;
+                        if (rank === "S") return (asc * 30) / 100;
+                        if (rank === "SS") return (asc * 35) / 100;
+                        if (rank === "SSS") return (asc * 50) / 100;
+                        return 0;
+                    }
+
+                    function isHighRarity(rarity) {
+                        return rarity === "超越" || rarity === "古代";
+                    }
+
+                    function getOwnedBaseValue(table, rarity, lv) {
+                        const idx = Math.max(0, Math.min(99, (parseInt(lv, 10) || 1) - 1));
+                        const raw = table[rarity][idx];
+                        return isHighRarity(rarity) ? raw : raw / 100;
+                    }
+
+                    function checkStarCondition(star, item, itemSt) {
+                        if (!itemSt.owned || itemSt.excluded) return false;
+                        const c = star.cond;
+                        if (c.minLv && itemSt.lv < c.minLv) return false;
+
+                        if (c.type === "slime") {
+                            if (c.rank && item.rank !== c.rank) return false;
+                            if (c.place && item.place !== c.place) return false;
+                            return true;
+                        }
+                        if (c.type === "skill") {
+                            if (c.rarity && item.rarity !== c.rarity) return false;
+                            if (c.name && item.name !== c.name) return false;
+                            return true;
+                        }
+                        if (c.type === "companion") {
+                            if (c.rarity && item.rarity !== c.rarity) return false;
+                            if (c.tag && !(item.tags && item.tags.includes(c.tag))) return false;
+                            return true;
+                        }
+                        return false;
+                    }
+
+                    // ===== ハンガリアン法（最大重みマッチング / N行 × K列） =====
+                    function solveMaxAssignment(profits, N, K) {
+                        let maxP = 0;
+                        for (let i = 0; i < N; i++) {
+                            for (let j = 0; j < K; j++) {
+                                if (profits[i][j] > maxP) maxP = profits[i][j];
+                            }
+                        }
+                        const INF = 1e12;
+                        const u = new Float64Array(N + 1);
+                        const v = new Float64Array(K + 1);
+                        const p = new Int32Array(K + 1);
+                        const way = new Int32Array(K + 1);
+
+                        for (let i = 1; i <= N; i++) {
+                            p[0] = i;
+                            let j0 = 0;
+                            const minv = new Float64Array(K + 1).fill(INF);
+                            const used = new Uint8Array(K + 1);
+                            do {
+                                used[j0] = 1;
+                                const i0 = p[j0];
+                                let delta = INF;
+                                let j1 = 0;
+                                for (let j = 1; j <= K; j++) {
+                                    if (!used[j]) {
+                                        const prof = profits[i0 - 1][j - 1];
+                                        const cost = prof < -1e8 ? 1e9 : (maxP - prof);
+                                        const cur = cost - u[i0] - v[j];
+                                        if (cur < minv[j]) {
+                                            minv[j] = cur;
+                                            way[j] = j0;
+                                        }
+                                        if (minv[j] < delta) {
+                                            delta = minv[j];
+                                            j1 = j;
+                                        }
+                                    }
+                                }
+                                for (let j = 0; j <= K; j++) {
+                                    if (used[j]) {
+                                        u[p[j]] += delta;
+                                        v[j] -= delta;
+                                    } else {
+                                        minv[j] -= delta;
+                                    }
+                                }
+                                j0 = j1;
+                            } while (p[j0] !== 0);
+
+                            do {
+                                const j1 = way[j0];
+                                p[j0] = p[j1];
+                                j0 = j1;
+                            } while (j0 !== 0);
+                        }
+
+                        const ans = new Int32Array(N).fill(-1);
+                        for (let j = 1; j <= K; j++) {
+                            if (p[j] > 0) {
+                                ans[p[j] - 1] = j - 1;
+                            }
+                        }
+                        return ans;
+                    }
+
+                    // ===== 1. スライム最適化（式：昇級効果 * (星効果 + 1) + 1） =====
+                    function optimizeSlime() {
+                        const stars = DATA.STARS.filter((s) => s.effectType === "slime_ascension" && userState.stars[s.id] > 0);
+                        const items = DATA.SLIMES;
+
+                        let baseLog10 = 0;
+                        items.forEach((s) => {
+                            const st = userState.slimes[s.id];
+                            if (st.owned) {
+                                const ascBonus = getSlimeAscBonus(s.rank, st.asc);
+                                baseLog10 += Math.log10(ascBonus + 1);
+                            }
+                        });
+
+                        const N = stars.length;
+                        const M = items.length;
+                        if (N === 0) return { baseLog10, bestLog10: baseLog10, assignments: [], totalStars: 0 };
+
+                        const K = M + N;
+                        const profits = Array.from({ length: N }, () => new Float64Array(K));
+
+                        for (let i = 0; i < N; i++) {
+                            const star = stars[i];
+                            const starAdd = DATA.calcStarEffectPercent(star, userState.stars[star.id]) / 100;
+
+                            for (let j = 0; j < M; j++) {
+                                const slime = items[j];
+                                const st = userState.slimes[slime.id];
+                                const ascBonus = getSlimeAscBonus(slime.rank, st.asc);
+
+                                if (ascBonus > 0 && checkStarCondition(star, slime, st)) {
+                                    const beforeMult = ascBonus + 1;
+                                    const afterMult = ascBonus * (starAdd + 1) + 1;
+                                    const gainRatio = afterMult / beforeMult;
+                                    profits[i][j] = Math.log10(gainRatio);
+                                } else {
+                                    profits[i][j] = -1e9;
+                                }
+                            }
+                            for (let j = M; j < K; j++) {
+                                profits[i][j] = 0;
+                            }
+                        }
+
+                        const match = solveMaxAssignment(profits, N, K);
+                        let bestLog10 = baseLog10;
+                        const assignments = [];
+
+                        for (let i = 0; i < N; i++) {
+                            const star = stars[i];
+                            const starPct = DATA.calcStarEffectPercent(star, userState.stars[star.id]);
+                            const starAdd = starPct / 100;
+                            const col = match[i];
+
+                            if (col >= 0 && col < M) {
+                                const slime = items[col];
+                                const st = userState.slimes[slime.id];
+                                const ascBonus = getSlimeAscBonus(slime.rank, st.asc);
+                                const ratio = (ascBonus * (starAdd + 1) + 1) / (ascBonus + 1);
+                                bestLog10 += Math.log10(ratio);
+                                assignments.push({
+                                    star,
+                                    starLv: userState.stars[star.id],
+                                    starPct,
+                                    item: slime,
+                                    itemDesc: `${slime.rank} / Lv${st.lv} / 昇級${st.asc}`,
+                                    gainRatio: ratio
+                                });
+                            } else {
+                                assignments.push({ star, starLv: userState.stars[star.id], starPct, item: null });
+                            }
+                        }
+
+                        return { baseLog10, bestLog10, assignments, totalStars: N };
+                    }
+
+                    // ===== 2 & 3. スキル / 仲間 最適化（log10ベース・和 × 積 ハイブリッド） =====
+                    function optimizeOwned(mode) {
+                        const effectType = mode === "skill" ? "skill_owned" : "comp_owned";
+                        const items = mode === "skill" ? DATA.SKILLS : DATA.COMPANIONS;
+                        const stateMap = mode === "skill" ? userState.skills : userState.companions;
+                        const table = mode === "skill" ? DATA.SKILL_OWNED_TABLE : DATA.COMPANION_OWNED_TABLE;
+
+                        const stars = DATA.STARS.filter((s) => s.effectType === effectType && userState.stars[s.id] > 0);
+                        const N = stars.length;
+                        const M = items.length;
+
+                        let baseLowSum = 1;
+                        let baseHighLog10 = 0;
+                        const baseVals = new Float64Array(M);
+                        const highFlags = new Uint8Array(M);
+
+                        for (let j = 0; j < M; j++) {
+                            const it = items[j];
+                            const st = stateMap[it.id];
+                            if (st.owned) {
+                                const val = getOwnedBaseValue(table, it.rarity, st.lv);
+                                baseVals[j] = val;
+                                if (isHighRarity(it.rarity)) {
+                                    highFlags[j] = 1;
+                                    baseHighLog10 += Math.log10(1 + val);
+                                } else {
+                                    baseLowSum += val;
+                                }
+                            }
+                        }
+
+                        const baseLog10 = Math.log10(baseLowSum) + baseHighLog10;
+                        if (N === 0) return { baseLog10, bestLog10: baseLog10, assignments: [], totalStars: 0 };
+
+                        const starAdds = new Float64Array(N);
+                        const valid = Array.from({ length: N }, (_, i) => {
+                            const star = stars[i];
+                            starAdds[i] = DATA.calcStarEffectPercent(star, userState.stars[star.id]) / 100;
+                            const arr = new Uint8Array(M);
+                            for (let j = 0; j < M; j++) {
+                                if (checkStarCondition(star, items[j], stateMap[items[j].id])) {
+                                    arr[j] = 1;
+                                }
+                            }
+                            return arr;
+                        });
+
+                        function evalAssignment(assign) {
+                            let lowSum = baseLowSum;
+                            let highLog10 = baseHighLog10;
+                            for (let i = 0; i < N; i++) {
+                                const j = assign[i];
+                                if (j >= 0) {
+                                    const val = baseVals[j];
+                                    const add = starAdds[i];
+                                    if (highFlags[j]) {
+                                        highLog10 += Math.log10((1 + val + add) / (1 + val));
+                                    } else {
+                                        lowSum += val * add;
+                                    }
+                                }
+                            }
+                            return { log10Score: Math.log10(lowSum) + highLog10, lowSum };
+                        }
+
+                        let bestAssign = new Int32Array(N).fill(-1);
+                        let bestRes = evalAssignment(bestAssign);
+                        let estLowSum = baseLowSum;
+                        const K = M + N;
+
+                        for (let iter = 0; iter < 6; iter++) {
+                            const profits = Array.from({ length: N }, () => new Float64Array(K));
+                            for (let i = 0; i < N; i++) {
+                                const add = starAdds[i];
+                                for (let j = 0; j < M; j++) {
+                                    if (valid[i][j]) {
+                                        const val = baseVals[j];
+                                        if (highFlags[j]) {
+                                            profits[i][j] = Math.log10((1 + val + add) / (1 + val));
+                                        } else {
+                                            profits[i][j] = Math.log10(1 + (val * add) / estLowSum);
+                                        }
+                                    } else {
+                                        profits[i][j] = -1e9;
+                                    }
+                                }
+                                for (let j = M; j < K; j++) profits[i][j] = 0;
+                            }
+
+                            const match = solveMaxAssignment(profits, N, K);
+                            const curAssign = new Int32Array(N);
+                            for (let i = 0; i < N; i++) {
+                                curAssign[i] = match[i] < M ? match[i] : -1;
+                            }
+
+                            const res = evalAssignment(curAssign);
+                            if (res.log10Score > bestRes.log10Score) {
+                                bestRes = res;
+                                bestAssign = curAssign;
+                            }
+                            if (Math.abs(res.lowSum - estLowSum) < 1e-6) break;
+                            estLowSum = res.lowSum;
+                        }
+
+                        const usedItem = new Int32Array(M).fill(-1);
+                        for (let i = 0; i < N; i++) {
+                            if (bestAssign[i] >= 0) usedItem[bestAssign[i]] = i;
+                        }
+
+                        let improved = true;
+                        let loops = 0;
+                        while (improved && loops < 100) {
+                            improved = false;
+                            loops++;
+
+                            for (let i = 0; i < N; i++) {
+                                const oldJ = bestAssign[i];
+                                for (let j = 0; j < M; j++) {
+                                    if (valid[i][j] && usedItem[j] === -1) {
+                                        bestAssign[i] = j;
+                                        const testRes = evalAssignment(bestAssign);
+                                        if (testRes.log10Score > bestRes.log10Score + 1e-12) {
+                                            if (oldJ >= 0) usedItem[oldJ] = -1;
+                                            usedItem[j] = i;
+                                            bestRes = testRes;
+                                            improved = true;
+                                            break;
+                                        } else {
+                                            bestAssign[i] = oldJ;
+                                        }
+                                    }
+                                }
+                            }
+
+                            for (let i1 = 0; i1 < N; i1++) {
+                                for (let i2 = i1 + 1; i2 < N; i2++) {
+                                    const j1 = bestAssign[i1];
+                                    const j2 = bestAssign[i2];
+                                    if (j1 === j2) continue;
+                                    const ok1 = j2 === -1 || valid[i1][j2];
+                                    const ok2 = j1 === -1 || valid[i2][j1];
+                                    if (!ok1 || !ok2) continue;
+
+                                    bestAssign[i1] = j2;
+                                    bestAssign[i2] = j1;
+                                    const testRes = evalAssignment(bestAssign);
+                                    if (testRes.log10Score > bestRes.log10Score + 1e-12) {
+                                        if (j1 >= 0) usedItem[j1] = i2;
+                                        if (j2 >= 0) usedItem[j2] = i1;
+                                        bestRes = testRes;
+                                        improved = true;
+                                    } else {
+                                        bestAssign[i1] = j1;
+                                        bestAssign[i2] = j2;
+                                    }
+                                }
+                            }
+                        }
+
+                        const assignments = [];
+                        for (let i = 0; i < N; i++) {
+                            const star = stars[i];
+                            const starPct = DATA.calcStarEffectPercent(star, userState.stars[star.id]);
+                            const j = bestAssign[i];
+                            if (j >= 0) {
+                                const it = items[j];
+                                const st = stateMap[it.id];
+                                const val = baseVals[j];
+                                const add = starAdds[i];
+                                let descBoost = "";
+                                if (highFlags[j]) {
+                                    const ratio = (1 + val + add) / (1 + val);
+                                    const incPct = (ratio - 1) * 100;
+                                    descBoost = incPct >= 1000
+                                        ? `個別 +${formatAlphaNumFromLog10(Math.log10(incPct))}%`
+                                        : `個別 +${incPct.toFixed(1)}%`;
+                                } else {
+                                    const incPct = val * add * 100;
+                                    descBoost = incPct >= 1000
+                                        ? `和 +${formatAlphaNumFromLog10(Math.log10(incPct))}%`
+                                        : `和 +${incPct.toFixed(1)}%`;
+                                }
+                                assignments.push({
+                                    star,
+                                    starLv: userState.stars[star.id],
+                                    starPct,
+                                    item: it,
+                                    itemDesc: `${it.rarity} / Lv${st.lv}（${descBoost}）`,
+                                    gainRatio: null
+                                });
+                            } else {
+                                assignments.push({ star, starLv: userState.stars[star.id], starPct, item: null });
+                            }
+                        }
+
+                        return { baseLog10, bestLog10: bestRes.log10Score, assignments, totalStars: N };
+                    }
+
+                    // ===== UI制御 =====
+                    let currentMode = "slime";
+                    let currentSubTab = "items";
+                    let currentFilter = "all";
+                    let currentSearch = "";
+
+                    const mainModeBtns = document.querySelectorAll("#mainModeTabs .calc-mode-btn");
+                    const subTabBtns = document.querySelectorAll("#settingSubTabs .calc-mode-btn");
+                    const itemsPanel = document.getElementById("itemsPanel");
+                    const starsPanel = document.getElementById("starsPanel");
+
+                    const scoreBaseEl = document.getElementById("scoreBase");
+                    const scoreBestEl = document.getElementById("scoreBest");
+                    const scoreGainEl = document.getElementById("scoreGain");
+                    const resultTitleEl = document.getElementById("resultTitle");
+                    const resultCountEl = document.getElementById("resultCount");
+                    const resultListEl = document.getElementById("resultList");
+
+                    const slimeImportBox = document.getElementById("slimeImportBox");
+                    const importAscBtn = document.getElementById("importAscBtn");
+                    const bulkItemRow = document.getElementById("bulkItemRow");
+                    const itemSearchInput = document.getElementById("itemSearchInput");
+                    const itemFilterTabs = document.getElementById("itemFilterTabs");
+                    const itemListEl = document.getElementById("itemList");
+
+                    const starsMaxAllBtn = document.getElementById("starsMaxAllBtn");
+                    const starsZeroAllBtn = document.getElementById("starsZeroAllBtn");
+                    const starListEl = document.getElementById("starList");
+                    const toast = document.getElementById("toast");
+
+                    let toastTimer;
+                    function showLocalToast(msg) {
+                        if (!toast) return;
+                        toast.textContent = msg;
+                        toast.classList.add("show");
+                        clearTimeout(toastTimer);
+                        toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+                    }
+
+                    function runOptimization() {
+                        let res;
+                        if (currentMode === "slime") {
+                            resultTitleEl.textContent = "最適配置（スライム昇級効果）";
+                            res = optimizeSlime();
+                        } else if (currentMode === "skill") {
+                            resultTitleEl.textContent = "最適配置（スキル合計所持効果）";
+                            res = optimizeOwned("skill");
+                        } else {
+                            resultTitleEl.textContent = "最適配置（仲間合計所持効果）";
+                            res = optimizeOwned("companion");
+                        }
+
+                        scoreBaseEl.textContent = formatPercentFromMultLog10(res.baseLog10);
+                        scoreBestEl.textContent = formatPercentFromMultLog10(res.bestLog10);
+                        scoreGainEl.textContent = formatGainPercentFromLog10(res.bestLog10 - res.baseLog10);
+
+                        const assignedCount = res.assignments.filter((a) => a.item !== null).length;
+                        resultCountEl.textContent = `${assignedCount} / ${res.totalStars} 星に装着`;
+
+                        resultListEl.innerHTML = "";
+                        if (res.assignments.length === 0) {
+                            const p = document.createElement("p");
+                            p.className = "asc-empty";
+                            p.textContent = "有効な星（Lv1以上）がありません。「② 星のLv設定」を確認してください。";
+                            resultListEl.appendChild(p);
+                            return;
+                        }
+
+                        res.assignments.forEach((a) => {
+                            const row = document.createElement("div");
+                            row.className = `ast-res-row ${a.item ? "" : "is-empty"}`;
+
+                            const left = document.createElement("div");
+                            left.className = "ast-res-star";
+
+                            const starName = document.createElement("div");
+                            starName.className = "ast-res-star-name";
+                            starName.textContent = `${a.star.constellation} ${a.star.slot} (Lv${a.starLv})`;
+
+                            const starMeta = document.createElement("div");
+                            starMeta.className = "ast-res-star-meta";
+                            starMeta.textContent = `+${a.starPct.toFixed(1)}% / 条件: ${a.star.condText}`;
+
+                            left.appendChild(starName);
+                            left.appendChild(starMeta);
+
+                            const right = document.createElement("div");
+                            right.className = "ast-res-item";
+
+                            if (a.item) {
+                                const itemName = document.createElement("div");
+                                itemName.className = "ast-res-item-name";
+                                itemName.textContent = a.item.name;
+
+                                const itemMeta = document.createElement("div");
+                                itemMeta.className = "ast-res-item-meta";
+                                if (a.gainRatio) {
+                                    const incPct = (a.gainRatio - 1) * 100;
+                                    const pctText = incPct >= 1000
+                                        ? `+${formatAlphaNumFromLog10(Math.log10(incPct))}%`
+                                        : `+${incPct.toFixed(1)}%`;
+                                    itemMeta.textContent = `${a.itemDesc}（${pctText}）`;
+                                } else {
+                                    itemMeta.textContent = a.itemDesc;
+                                }
+
+                                right.appendChild(itemName);
+                                right.appendChild(itemMeta);
+                            } else {
+                                const none = document.createElement("span");
+                                none.className = "ast-res-none";
+                                none.textContent = currentMode === "slime" ? "適合(昇級1↑)なし" : "適合アイテムなし";
+                                right.appendChild(none);
+                            }
+
+                            row.appendChild(left);
+                            row.appendChild(right);
+                            resultListEl.appendChild(row);
+                        });
+                    }
+
+                    function renderControlsForMode() {
+                        slimeImportBox.classList.toggle("hidden", currentMode !== "slime");
+
+                        itemFilterTabs.innerHTML = "";
+                        const filters = currentMode === "slime"
+                            ? ["all", "SSS", "SS", "S", "A", "F", "owned", "excluded"]
+                            : ["all", "古代", "超越", "神話", "レジェンダリー", "エピック", "レア", "アンコモン", "コモン", "owned", "excluded"];
+
+                        const labelMap = { all: "すべて", owned: "所持", excluded: "除外中" };
+                        filters.forEach((f) => {
+                            const btn = document.createElement("button");
+                            btn.type = "button";
+                            btn.className = `tag-btn ${currentFilter === f ? "active" : ""}`;
+                            btn.textContent = labelMap[f] || f;
+                            btn.addEventListener("click", () => {
+                                currentFilter = f;
+                                renderControlsForMode();
+                                renderItemList();
+                            });
+                            itemFilterTabs.appendChild(btn);
+                        });
+
+                        bulkItemRow.innerHTML = "";
+                        const targetSel = document.createElement("select");
+                        targetSel.className = "asc-select";
+                        const opts = currentMode === "slime"
+                            ? [["all", "すべて"], ["owned", "所持中のみ"], ["SSS", "SSS"], ["SS", "SS"], ["S", "S"], ["A", "A"], ["F", "F"]]
+                            : [["all", "すべて"], ["owned", "所持中のみ"], ["古代", "古代"], ["超越", "超越"], ["神話", "神話"], ["レジェンダリー", "レジェンダリー"], ["エピック", "エピック"], ["レア", "レア"], ["アンコモン", "アンコモン"], ["コモン", "コモン"]];
+                        opts.forEach(([v, t]) => {
+                            const o = document.createElement("option");
+                            o.value = v;
+                            o.textContent = t;
+                            targetSel.appendChild(o);
+                        });
+                        bulkItemRow.appendChild(targetSel);
+
+                        if (currentMode === "slime") {
+                            const lvInp = document.createElement("input");
+                            lvInp.type = "number";
+                            lvInp.className = "asc-bulk-num";
+                            lvInp.value = "300";
+                            lvInp.min = "1";
+                            lvInp.max = "300";
+                            lvInp.inputMode = "numeric";
+
+                            const ascInp = document.createElement("input");
+                            ascInp.type = "number";
+                            ascInp.className = "asc-bulk-num";
+                            ascInp.value = "10";
+                            ascInp.min = "0";
+                            ascInp.max = "10";
+                            ascInp.inputMode = "numeric";
+
+                            const applyBtn = document.createElement("button");
+                            applyBtn.type = "button";
+                            applyBtn.className = "copy-btn";
+                            applyBtn.textContent = "Lv・昇級を適用";
+                            applyBtn.addEventListener("click", () => {
+                                let lv = Math.max(1, Math.min(300, parseInt(lvInp.value, 10) || 1));
+                                let asc = Math.max(0, Math.min(10, parseInt(ascInp.value, 10) || 0));
+                                const t = targetSel.value;
+                                let cnt = 0;
+                                DATA.SLIMES.forEach((s) => {
+                                    const st = userState.slimes[s.id];
+                                    if (t === "all" || (t === "owned" && st.owned) || s.rank === t) {
+                                        st.owned = true;
+                                        st.lv = lv;
+                                        st.asc = asc;
+                                        cnt++;
+                                    }
+                                });
+                                saveState();
+                                renderItemList();
+                                runOptimization();
+                                showLocalToast(`${cnt}体を Lv${lv} / 昇級${asc} に設定しました`);
+                            });
+
+                            const unownBtn = document.createElement("button");
+                            unownBtn.type = "button";
+                            unownBtn.className = "asc-own-btn";
+                            unownBtn.textContent = "未所持にする";
+                            unownBtn.addEventListener("click", () => {
+                                const t = targetSel.value;
+                                let cnt = 0;
+                                DATA.SLIMES.forEach((s) => {
+                                    const st = userState.slimes[s.id];
+                                    if (t === "all" || (t === "owned" && st.owned) || s.rank === t) {
+                                        st.owned = false;
+                                        cnt++;
+                                    }
+                                });
+                                saveState();
+                                renderItemList();
+                                runOptimization();
+                                showLocalToast(`${cnt}体を未所持にしました`);
+                            });
+
+                            bulkItemRow.appendChild(document.createTextNode("を Lv"));
+                            bulkItemRow.appendChild(lvInp);
+                            bulkItemRow.appendChild(document.createTextNode("昇級"));
+                            bulkItemRow.appendChild(ascInp);
+                            bulkItemRow.appendChild(applyBtn);
+                            bulkItemRow.appendChild(unownBtn);
+                        } else {
+                            const lvInp = document.createElement("input");
+                            lvInp.type = "number";
+                            lvInp.className = "asc-bulk-num";
+                            lvInp.value = "100";
+                            lvInp.min = "1";
+                            lvInp.max = "100";
+                            lvInp.inputMode = "numeric";
+
+                            const applyBtn = document.createElement("button");
+                            applyBtn.type = "button";
+                            applyBtn.className = "copy-btn";
+                            applyBtn.textContent = "適用";
+                            applyBtn.addEventListener("click", () => {
+                                let lv = Math.max(1, Math.min(100, parseInt(lvInp.value, 10) || 1));
+                                const t = targetSel.value;
+                                const items = currentMode === "skill" ? DATA.SKILLS : DATA.COMPANIONS;
+                                const map = currentMode === "skill" ? userState.skills : userState.companions;
+                                let cnt = 0;
+                                items.forEach((it) => {
+                                    const st = map[it.id];
+                                    if (t === "all" || (t === "owned" && st.owned) || it.rarity === t) {
+                                        st.owned = true;
+                                        st.lv = lv;
+                                        cnt++;
+                                    }
+                                });
+                                saveState();
+                                renderItemList();
+                                runOptimization();
+                                showLocalToast(`${cnt}個を Lv${lv} に設定しました`);
+                            });
+
+                            const unownBtn = document.createElement("button");
+                            unownBtn.type = "button";
+                            unownBtn.className = "asc-own-btn";
+                            unownBtn.textContent = "未所持にする";
+                            unownBtn.addEventListener("click", () => {
+                                const t = targetSel.value;
+                                const items = currentMode === "skill" ? DATA.SKILLS : DATA.COMPANIONS;
+                                const map = currentMode === "skill" ? userState.skills : userState.companions;
+                                let cnt = 0;
+                                items.forEach((it) => {
+                                    const st = map[it.id];
+                                    if (t === "all" || (t === "owned" && st.owned) || it.rarity === t) {
+                                        st.owned = false;
+                                        cnt++;
+                                    }
+                                });
+                                saveState();
+                                renderItemList();
+                                runOptimization();
+                                showLocalToast(`${cnt}個を未所持にしました`);
+                            });
+
+                            bulkItemRow.appendChild(document.createTextNode("を Lv"));
+                            bulkItemRow.appendChild(lvInp);
+                            bulkItemRow.appendChild(applyBtn);
+                            bulkItemRow.appendChild(unownBtn);
+                        }
+                    }
+
+                    function renderItemList() {
+                        itemListEl.innerHTML = "";
+                        const items = currentMode === "slime"
+                            ? DATA.SLIMES
+                            : (currentMode === "skill" ? DATA.SKILLS : DATA.COMPANIONS);
+                        const map = currentMode === "slime"
+                            ? userState.slimes
+                            : (currentMode === "skill" ? userState.skills : userState.companions);
+
+                        const filtered = items.filter((it) => {
+                            const st = map[it.id];
+                            const rankVal = currentMode === "slime" ? it.rank : it.rarity;
+                            const matchFilter =
+                                currentFilter === "all" ||
+                                (currentFilter === "owned" && st.owned) ||
+                                (currentFilter === "excluded" && st.excluded) ||
+                                rankVal === currentFilter;
+                            const matchKw =
+                                currentSearch === "" ||
+                                it.name.toLowerCase().includes(currentSearch);
+                            return matchFilter && matchKw;
+                        });
+
+                        if (filtered.length === 0) {
+                            const p = document.createElement("p");
+                            p.className = "no-results";
+                            p.textContent = "該当するアイテムがありません。";
+                            itemListEl.appendChild(p);
+                            return;
+                        }
+
+                        filtered.forEach((it) => {
+                            const st = map[it.id];
+                            const row = document.createElement("div");
+                            row.className = `ast-item-row ${!st.owned ? "is-unowned" : ""}`;
+
+                            const left = document.createElement("div");
+                            left.className = "asc-slime-info";
+
+                            const badge = document.createElement("span");
+                            badge.className = "asc-rank-badge";
+                            const rankText = currentMode === "slime" ? it.rank : it.rarity;
+                            badge.textContent = rankText.slice(0, 3);
+
+                            const nameWrap = document.createElement("div");
+                            nameWrap.className = "asc-slime-name-wrap";
+
+                            const nameEl = document.createElement("span");
+                            nameEl.className = "asc-slime-name";
+                            nameEl.textContent = it.name;
+
+                            const subEl = document.createElement("span");
+                            subEl.className = "asc-slime-sub";
+                            if (currentMode === "slime") {
+                                subEl.textContent = `${it.rank} / ${it.place}`;
+                            } else if (currentMode === "companion") {
+                                subEl.textContent = `${it.rarity} / ${it.tags.join("・")}`;
+                            } else {
+                                subEl.textContent = it.rarity;
+                            }
+
+                            nameWrap.appendChild(nameEl);
+                            nameWrap.appendChild(subEl);
+                            left.appendChild(badge);
+                            left.appendChild(nameWrap);
+
+                            const controls = document.createElement("div");
+                            controls.className = "ast-item-controls";
+
+                            const ownBtn = document.createElement("button");
+                            ownBtn.type = "button";
+                            ownBtn.className = `asc-own-btn ${st.owned ? "owned" : ""}`;
+                            ownBtn.textContent = st.owned ? "所持" : "未所持";
+                            ownBtn.addEventListener("click", () => {
+                                st.owned = !st.owned;
+                                saveState();
+                                renderItemList();
+                                runOptimization();
+                            });
+
+                            const exclBtn = document.createElement("button");
+                            exclBtn.type = "button";
+                            exclBtn.className = `asc-own-btn ${st.excluded ? "owned" : ""}`;
+                            exclBtn.textContent = st.excluded ? "除外中" : "除外";
+                            exclBtn.title = "別の星に使うため、この計算では割り当て対象から外します";
+                            exclBtn.addEventListener("click", () => {
+                                st.excluded = !st.excluded;
+                                saveState();
+                                renderItemList();
+                                runOptimization();
+                            });
+
+                            controls.appendChild(ownBtn);
+                            controls.appendChild(exclBtn);
+
+                            const lvWrap = document.createElement("label");
+                            lvWrap.className = "ast-mini-field";
+                            lvWrap.textContent = "Lv";
+                            const lvInp = document.createElement("input");
+                            lvInp.type = "number";
+                            lvInp.className = "ast-mini-input";
+                            lvInp.min = "1";
+                            lvInp.max = currentMode === "slime" ? "300" : "100";
+                            lvInp.inputMode = "numeric";
+                            lvInp.value = st.lv;
+                            lvInp.disabled = !st.owned;
+                            lvInp.addEventListener("input", () => {
+                                if (lvInp.value === "") return;
+                                const max = currentMode === "slime" ? 300 : 100;
+                                let v = parseInt(lvInp.value, 10);
+                                if (isNaN(v)) return;
+                                if (v < 1) v = 1;
+                                if (v > max) { v = max; lvInp.value = max; }
+                                st.lv = v;
+                                saveState();
+                                runOptimization();
+                            });
+                            lvInp.addEventListener("blur", () => {
+                                const max = currentMode === "slime" ? 300 : 100;
+                                let v = parseInt(lvInp.value, 10);
+                                if (isNaN(v) || v < 1) v = 1;
+                                if (v > max) v = max;
+                                lvInp.value = v;
+                                st.lv = v;
+                                saveState();
+                                runOptimization();
+                            });
+                            lvWrap.appendChild(lvInp);
+                            controls.appendChild(lvWrap);
+
+                            if (currentMode === "slime") {
+                                const ascWrap = document.createElement("label");
+                                ascWrap.className = "ast-mini-field";
+                                ascWrap.textContent = "昇";
+                                const ascInp = document.createElement("input");
+                                ascInp.type = "number";
+                                ascInp.className = "ast-mini-input ast-mini-asc";
+                                ascInp.min = "0";
+                                ascInp.max = "10";
+                                ascInp.inputMode = "numeric";
+                                ascInp.value = st.asc;
+                                ascInp.disabled = !st.owned;
+                                ascInp.addEventListener("input", () => {
+                                    if (ascInp.value === "") return;
+                                    let v = parseInt(ascInp.value, 10);
+                                    if (isNaN(v)) return;
+                                    if (v < 0) v = 0;
+                                    if (v > 10) { v = 10; ascInp.value = 10; }
+                                    st.asc = v;
+                                    saveState();
+                                    runOptimization();
+                                });
+                                ascInp.addEventListener("blur", () => {
+                                    let v = parseInt(ascInp.value, 10);
+                                    if (isNaN(v) || v < 0) v = 0;
+                                    if (v > 10) v = 10;
+                                    ascInp.value = v;
+                                    st.asc = v;
+                                    saveState();
+                                    runOptimization();
+                                });
+                                ascWrap.appendChild(ascInp);
+                                controls.appendChild(ascWrap);
+                            }
+
+                            row.appendChild(left);
+                            row.appendChild(controls);
+                            itemListEl.appendChild(row);
+                        });
+                    }
+
+                    function renderStarList() {
+                        const effType = currentMode === "slime"
+                            ? "slime_ascension"
+                            : (currentMode === "skill" ? "skill_owned" : "comp_owned");
+                        const stars = DATA.STARS.filter((s) => s.effectType === effType);
+
+                        starListEl.innerHTML = "";
+                        stars.forEach((star) => {
+                            const lv = userState.stars[star.id];
+                            const row = document.createElement("div");
+                            row.className = `ast-star-row ${lv <= 0 ? "is-unowned" : ""}`;
+
+                            const info = document.createElement("div");
+                            info.className = "asc-slime-name-wrap";
+
+                            const nameEl = document.createElement("span");
+                            nameEl.className = "asc-slime-name";
+                            nameEl.textContent = `${star.constellation} ${star.slot} [${star.starRarity}]`;
+
+                            const subEl = document.createElement("span");
+                            subEl.className = "asc-slime-sub";
+                            const pct = DATA.calcStarEffectPercent(star, lv);
+                            subEl.textContent = `${lv > 0 ? `+${pct.toFixed(1)}%` : "未所持(0%)"} / 条件: ${star.condText}`;
+
+                            info.appendChild(nameEl);
+                            info.appendChild(subEl);
+
+                            const ctrl = document.createElement("div");
+                            ctrl.className = "ast-star-ctrl";
+
+                            const lvInp = document.createElement("input");
+                            lvInp.type = "number";
+                            lvInp.className = "ast-mini-input";
+                            lvInp.min = "0";
+                            lvInp.max = star.maxLv;
+                            lvInp.inputMode = "numeric";
+                            lvInp.value = lv;
+
+                            const maxSpan = document.createElement("span");
+                            maxSpan.className = "section-note";
+                            maxSpan.textContent = `/ ${star.maxLv}`;
+
+                            lvInp.addEventListener("input", () => {
+                                if (lvInp.value === "") return;
+                                let v = parseInt(lvInp.value, 10);
+                                if (isNaN(v)) return;
+                                if (v < 0) v = 0;
+                                if (v > star.maxLv) { v = star.maxLv; lvInp.value = star.maxLv; }
+                                userState.stars[star.id] = v;
+                                const p = DATA.calcStarEffectPercent(star, v);
+                                subEl.textContent = `${v > 0 ? `+${p.toFixed(1)}%` : "未所持(0%)"} / 条件: ${star.condText}`;
+                                row.classList.toggle("is-unowned", v <= 0);
+                                saveState();
+                                runOptimization();
+                            });
+
+                            lvInp.addEventListener("blur", () => {
+                                let v = parseInt(lvInp.value, 10);
+                                if (isNaN(v) || v < 0) v = 0;
+                                if (v > star.maxLv) v = star.maxLv;
+                                lvInp.value = v;
+                                userState.stars[star.id] = v;
+                                saveState();
+                                renderStarList();
+                                runOptimization();
+                            });
+
+                            ctrl.appendChild(document.createTextNode("Lv"));
+                            ctrl.appendChild(lvInp);
+                            ctrl.appendChild(maxSpan);
+
+                            row.appendChild(info);
+                            row.appendChild(ctrl);
+                            starListEl.appendChild(row);
+                        });
+                    }
+
+                    mainModeBtns.forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            mainModeBtns.forEach((b) => b.classList.remove("active"));
+                            btn.classList.add("active");
+                            currentMode = btn.dataset.mode;
+                            currentFilter = "all";
+                            currentSearch = "";
+                            itemSearchInput.value = "";
+                            renderControlsForMode();
+                            renderItemList();
+                            renderStarList();
+                            runOptimization();
+                        });
+                    });
+
+                    subTabBtns.forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            subTabBtns.forEach((b) => b.classList.remove("active"));
+                            btn.classList.add("active");
+                            currentSubTab = btn.dataset.sub;
+                            itemsPanel.classList.toggle("hidden", currentSubTab !== "items");
+                            starsPanel.classList.toggle("hidden", currentSubTab !== "stars");
+                        });
+                    });
+
+                    itemSearchInput.addEventListener("input", (e) => {
+                        currentSearch = e.target.value.trim().toLowerCase();
+                        renderItemList();
+                    });
+
+                    importAscBtn.addEventListener("click", () => {
+                        try {
+                            const rawAsc = localStorage.getItem(ASC_STORAGE_KEY);
+                            if (!rawAsc) {
+                                showLocalToast("昇級計算機の保存データが見つかりませんでした");
+                                return;
+                            }
+                            const parsed = JSON.parse(rawAsc);
+                            let cnt = 0;
+                            DATA.SLIMES.forEach((s) => {
+                                if (typeof parsed[s.id] === "number") {
+                                    const ascVal = parsed[s.id];
+                                    userState.slimes[s.id].owned = ascVal >= 0;
+                                    userState.slimes[s.id].asc = ascVal >= 0 ? ascVal : 0;
+                                    if (ascVal >= 0 && userState.slimes[s.id].lv < minLvForAsc(ascVal)) {
+                                        userState.slimes[s.id].lv = minLvForAsc(ascVal);
+                                    }
+                                    cnt++;
+                                }
+                            });
+                            saveState();
+                            renderItemList();
+                            runOptimization();
+                            showLocalToast(`${cnt}体の昇級データを取り込みました`);
+                        } catch (e) {
+                            showLocalToast("読み込みに失敗しました");
+                        }
+                    });
+
+                    function setAllStarsForMode(toMax) {
+                        const effType = currentMode === "slime"
+                            ? "slime_ascension"
+                            : (currentMode === "skill" ? "skill_owned" : "comp_owned");
+                        DATA.STARS.forEach((s) => {
+                            if (s.effectType === effType) {
+                                userState.stars[s.id] = toMax ? s.maxLv : 0;
+                            }
+                        });
+                        saveState();
+                        renderStarList();
+                        runOptimization();
+                        showLocalToast(toMax ? "すべて最大Lvに設定しました" : "すべてLv0に設定しました");
+                    }
+
+                    starsMaxAllBtn.addEventListener("click", () => setAllStarsForMode(true));
+                    starsZeroAllBtn.addEventListener("click", () => setAllStarsForMode(false));
+
+                    renderControlsForMode();
+                    renderItemList();
+                    renderStarList();
+                    runOptimization();
+                });
+    </script>
+</body>
+</html>
