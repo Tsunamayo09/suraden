@@ -3,21 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ページが見つかりません | スライム伝説攻略</title>
-    <!-- ★注意：必ず先頭に「/」を付ける -->
+    <title>ページが見つかりません | スラ伝攻略Wiki</title>
+    <link rel="icon" href="/assets/image/favicon.png" type="image/png">
+    <script>if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");</script>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
 
-    <!-- 固定ヘッダー -->
-    <header class="header">
-        <div class="header-inner">
-            <a href="/" class="logo">スライム伝説攻略</a>
-        </div>
-    </header>
+    <div id="site-top"></div>
 
     <!-- メインコンテンツ -->
     <main class="container">
+        <div id="site-category"></div>
+
         <div class="content-body">
             <article class="article-body" style="text-align: center; padding: 48px 16px;">
                 <h1 class="entry-title">404 - ページが見つかりません</h1>
@@ -25,17 +23,16 @@
                     お探しのページは移動または削除されたか、URLが間違っている可能性があります。
                 </p>
                 <div class="article-footer-nav">
-                    <!-- ★注意：必ず先頭に「/」を付ける -->
                     <a href="/" class="back-btn">← トップページへ戻る</a>
                 </div>
             </article>
         </div>
     </main>
 
-    <footer class="footer">
-        <p>スライム伝説攻略（非公式ファンサイト）</p>
-    </footer>
+    <div id="site-footer"></div>
 
+    <script src="/assets/js/components.js"></script>
+    <script src="/assets/js/articles_data.js"></script>
     <script src="/assets/js/script.js"></script>
 </body>
 </html>

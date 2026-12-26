@@ -49,7 +49,7 @@ window.ALL_ARTICLES = [
         title: "スライム昇級最適化ツール",
         tags: ["ツール"],
         date: "2026/12/20",
-        url: "articles/tools/formation_optimizer.html",
+        url: "articles/tools/promotion_optimizer.html",
         featured: false,
         recommend: false,
         sidebar: false
@@ -88,6 +88,15 @@ window.ALL_ARTICLES = [
         url: "articles/tools/astrology_optimizer.html",
         featured: true,
         recommend: true,
+        sidebar: false
+    },
+    {
+        title: "スライム",
+        tags: ["メイン", "無限の成長", "アリーナ", "宇宙侵攻"],
+        date: "2026/12/20",
+        url: "articles/others/slimes.html",
+        featured: false,
+        recommend: false,
         sidebar: false
     }
 ];

@@ -51,7 +51,7 @@ window.ASTROLOGY_DATA = (function () {
         { id: "boro", name: "ボロちゃん", rank: "S", place: "魔王城" },
         { id: "turky", name: "ターキ", rank: "SS", place: "森" },
         { id: "gretzky", name: "グレツキー", rank: "SS", place: "村" },
-        { id: "blini", name: "プリニ", rank: "S", place: "村" },
+        { id: "blini", name: "ブリニ", rank: "S", place: "村" },
         { id: "leonidas", name: "レオニダス", rank: "SSS", place: "魔王城" },
         { id: "kutan", name: "クタン", rank: "SSS", place: "空" },
         { id: "ramses", name: "ラムセス", rank: "SSS", place: "村" },

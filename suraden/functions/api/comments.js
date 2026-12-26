@@ -2,7 +2,7 @@
 export async function onRequestGet(context) {
     try {
         const url = new URL(context.request.url);
-        const pageId = url.searchParams.get("page") || "default";
+        const pageId = normalizePageId(url.searchParams.get("page"));
 
         const { results } = await context.env.DB.prepare(
             "SELECT id, author, body, created_at FROM comments WHERE page_id = ? ORDER BY id DESC LIMIT 50"
@@ -26,7 +26,7 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
     try {
         const data = await context.request.json();
-        const pageId = (data.page_id || "default").trim();
+        const pageId = normalizePageId(data.page_id);
         const author = (data.author || "").trim() || "名無しのスライム";
         const body = (data.body || "").trim();
 
@@ -60,4 +60,11 @@ export async function onRequestPost(context) {
             headers: { "Content-Type": "application/json" },
         });
     }
+}
+
+function normalizePageId(raw) {
+    let pageId = (raw || "default").trim().replace(/\.html$/, "");
+    pageId = pageId.replace(/\/index$/, "");
+    if (pageId.length > 1) pageId = pageId.replace(/\/+$/, "");
+    return pageId || "/";
 }

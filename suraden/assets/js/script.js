@@ -7,24 +7,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const sidebarLinks = document.querySelectorAll(".sidebar-link");
 
     function openSidebar() {
+        if (!sidebar || !overlay) return;
         sidebar.classList.add("open");
         overlay.classList.add("open");
         sidebar.setAttribute("aria-hidden", "false");
     }
 
     function closeSidebar() {
+        if (!sidebar || !overlay) return;
         sidebar.classList.remove("open");
         overlay.classList.remove("open");
         sidebar.setAttribute("aria-hidden", "true");
     }
 
-    openBtn.addEventListener("click", openSidebar);
-    closeBtn.addEventListener("click", closeSidebar);
-    overlay.addEventListener("click", closeSidebar);
+    if (openBtn && closeBtn && sidebar && overlay) {
+        openBtn.addEventListener("click", openSidebar);
+        closeBtn.addEventListener("click", closeSidebar);
+        overlay.addEventListener("click", closeSidebar);
 
-    sidebarLinks.forEach((link) => {
-        link.addEventListener("click", closeSidebar);
-    });
+        sidebarLinks.forEach((link) => {
+            link.addEventListener("click", closeSidebar);
+        });
+    }
 
     // 2. ダークモード切替（localStorageで維持）
     const themeToggleBtn = document.getElementById("themeToggleBtn");
@@ -51,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let toastTimer;
 
     function showToast(message) {
+        if (!toast) return;
         toast.textContent = message;
         toast.classList.add("show");
         clearTimeout(toastTimer);
@@ -93,7 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let selectedTags = [];
     let currentKeyword = "";
 
-    // style.css のパスから階層（"" / "../" / "../../"）を自動判定
+    // style.css のパスから階層（"" / "../" / "../../" / "/"）を自動判定
     const styleLink = document.querySelector('link[href*="assets/css/style.css"]');
     const pathPrefix = styleLink ? styleLink.getAttribute("href").replace("assets/css/style.css", "") : "";
     const allArticles = window.ALL_ARTICLES || [];
@@ -187,7 +192,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return matchTag && matchKw;
         });
 
-        drawerResultCount.textContent = `${filtered.length}件`;
+        if (drawerResultCount) {
+            drawerResultCount.textContent = `${filtered.length}件`;
+        }
         drawerResultList.innerHTML = "";
 
         if (filtered.length === 0) {
@@ -204,28 +211,34 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function openSearchDrawer() {
+        if (!searchDrawer || !searchOverlay) return;
         searchDrawer.classList.add("open");
         searchOverlay.classList.add("open");
         searchDrawer.setAttribute("aria-hidden", "false");
         renderSearchResults();
-        setTimeout(() => drawerSearchInput.focus(), 200);
+        if (drawerSearchInput) {
+            setTimeout(() => drawerSearchInput.focus(), 200);
+        }
     }
 
     function closeSearchDrawer() {
+        if (!searchDrawer || !searchOverlay) return;
         searchDrawer.classList.remove("open");
         searchOverlay.classList.remove("open");
         searchDrawer.setAttribute("aria-hidden", "true");
     }
 
-    if (openSearchBtn && searchDrawer) {
+    if (openSearchBtn && closeSearchBtn && searchOverlay && searchDrawer) {
         openSearchBtn.addEventListener("click", openSearchDrawer);
         closeSearchBtn.addEventListener("click", closeSearchDrawer);
         searchOverlay.addEventListener("click", closeSearchDrawer);
 
-        drawerSearchInput.addEventListener("input", (e) => {
-            currentKeyword = e.target.value.trim().toLowerCase();
-            renderSearchResults();
-        });
+        if (drawerSearchInput) {
+            drawerSearchInput.addEventListener("input", (e) => {
+                currentKeyword = e.target.value.trim().toLowerCase();
+                renderSearchResults();
+            });
+        }
 
         drawerTags.forEach((btn) => {
             btn.addEventListener("click", () => {
@@ -260,8 +273,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const commentSubmitBtn = document.getElementById("commentSubmitBtn");
 
     if (commentForm && commentList) {
-        // ページのURLから自動でIDを決める（例: /articles/slime-tier）
-        const pageId = window.location.pathname.replace(/\.html$/, "") || "/";
+        // ページのURLから自動でIDを決める（/ と /index.html、末尾スラッシュを統一）
+        let pageId = window.location.pathname.replace(/\.html$/, "");
+        pageId = pageId.replace(/\/index$/, "");
+        if (pageId.length > 1) pageId = pageId.replace(/\/+$/, "");
+        if (!pageId) pageId = "/";
 
         async function loadComments() {
             try {

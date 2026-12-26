@@ -444,11 +444,6 @@ a {
     white-space: nowrap;
 }
 
-.article-date {
-    font-size: 0.72rem;
-    color: var(--text-sub);
-}
-
 .article-title {
     font-size: 0.86rem;
     font-weight: 600;

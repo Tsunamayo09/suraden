@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ゴブリン編成の組み方 | スライム伝説攻略</title>
+    <title>ゴブリン編成の組み方 | スラ伝攻略Wiki</title>
     <meta name="description" content="固有スキルを主力とした編成の組み方について解説します。">
     <meta name="robots" content="noindex">
     <script>if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");</script>
@@ -11,103 +11,12 @@
 </head>
 <body>
 
-    <!-- 固定ヘッダー -->
-    <header class="header">
-        <div class="header-inner">
-            <a href="../../index.html" class="logo">スライム伝説攻略</a>
-
-            <!-- 押すと上から検索パネルが降りてくるボタン -->
-            <button id="openSearchBtn" class="header-search-btn" aria-label="記事を検索">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <span>記事を検索...</span>
-            </button>
-
-            <div class="header-actions">
-                <button id="themeToggleBtn" class="header-btn" aria-label="テーマ切替" title="ダークモード切替">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                </button>
-                <button id="openSidebarBtn" class="header-btn menu-btn" aria-label="メニューを開く">メニュー</button>
-            </div>
-        </div>
-    </header>
-
-    <!-- 上から降りてくる検索パネル（上3/4） -->
-    <div id="searchOverlay" class="search-overlay"></div>
-    <div id="searchDrawer" class="search-drawer" aria-hidden="true">
-        <div class="search-drawer-inner">
-            <div class="search-drawer-top">
-                <div class="search-drawer-input-wrap">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input type="text" id="drawerSearchInput" placeholder="キーワードを入力（例：編成、アリーナ）" />
-                </div>
-                <button id="closeSearchBtn" class="header-btn" aria-label="検索を閉じる">✕</button>
-            </div>
-
-            <div class="search-drawer-tags" id="drawerTags">
-                <button class="tag-btn active" data-tag="all">すべて</button>
-                
-
-
-                <button class="tag-btn" data-tag="編成">編成</button>
-                <span id="drawerResultCount" class="drawer-count">0件</span>
-            </div>
-
-            <div id="drawerResultList" class="list-box drawer-result-list"></div>
-        </div>
-    </div>
-
-    <!-- 右側サイドバー -->
-    <div id="sidebarOverlay" class="sidebar-overlay"></div>
-    <aside id="sidebar" class="sidebar" aria-hidden="true">
-        <div class="sidebar-header">
-            <span class="sidebar-title">メニュー</span>
-            <button id="closeSidebarBtn" class="header-btn" aria-label="閉じる">✕</button>
-        </div>
-
-        <nav class="sidebar-nav">
-            <p class="nav-label">ホームへ移動</p>
-            <a href="../../index.html" class="sidebar-link">トップページ</a>
-            <a href="../../index.html#sec-coupon" class="sidebar-link">有効なクーポンコード</a>
-            <a href="../../index.html#sec-tools" class="sidebar-link">便利ツール</a>
-            
-
-            <p class="nav-label">カテゴリ</p>
-            <a href="../main/formation_list.html" class="sidebar-link">編成一覧</a>
-            <a href="../tools/tools_top.html" class="sidebar-link">便利ツール一覧</a>
-            <a href="../arena/arena_top.html" class="sidebar-link">アリーナ</a>
-            <a href="../space_invasion/space_invasion_top.html" class="sidebar-link">宇宙侵攻</a>
-            <a href="../endless_growth/endless_growth_top.html" class="sidebar-link">無限の成長</a>
-
-            <p class="nav-label">おすすめ記事</p>
-            <div id="sidebarArticleList"></div>
-
-            <p class="nav-label">その他</p>
-            <a href="../board.html" class="sidebar-link">雑談・質問掲示板</a>
-        </nav>
-    </aside>
+    <div id="site-top"></div>
 
     <!-- メインコンテンツ -->
     <main class="container">
 
-        <!-- 1. カテゴリグリッド -->
-        <section id="sec-category" class="category-section">
-            <div class="category-grid">
-                <a href="../../index.html" class="category-cell">トップ</a>
-                <a href="./formation_list.html" class="category-cell">編成一覧</a>
-                <a href="../tools/tools_top.html" class="category-cell">便利ツール一覧</a>
-                <a href="../arena/arena_top.html" class="category-cell">アリーナ</a>
-                <a href="../space_invasion/space_invasion_top.html" class="category-cell">宇宙侵攻</a>
-                <a href="../endless_growth/endless_growth_top.html" class="category-cell">無限の成長</a>
-            </div>
-        </section>
+        <div id="site-category"></div>
 
         <div class="content-body">
 
@@ -222,10 +131,9 @@
         </div>
     </main>
 
-    <footer class="footer">
-        <p>スライム伝説攻略（非公式ファンサイト）</p>
-    </footer>
+    <div id="site-footer"></div>
 
+    <script src="../../assets/js/components.js"></script>
     <script src="../../assets/js/articles_data.js"></script>
     <script src="../../assets/js/script.js"></script>
 </body>
