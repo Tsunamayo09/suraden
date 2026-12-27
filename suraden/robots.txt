@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Disallow: /articles/others/template.html
+
+Sitemap: https://suraden.pages.dev/sitemap.xml

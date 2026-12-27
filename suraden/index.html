@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>スラ伝攻略Wiki</title>
+    <meta name="description" content="スライム伝説の非公式攻略サイト。最強編成一覧や雑談掲示板、占星術や指輪の最適化などの便利ツールも掲載しています。">
+
+    <link rel="icon" href="assets/image/favicon.png" type="image/png">
+
+    <meta property="og:site_name" content="スラ伝攻略Wiki">
+    <meta property="og:title" content="スラ伝攻略Wiki">
+    <meta property="og:description" content="スライム伝説の編成解説などをまとめた非公式攻略サイトです。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://suraden.pages.dev/">
+
+    <meta name="google-site-verification" content="GybzlG8CQuDI89--37JjzAgSsgveIdIB6V8ER8v1YjU" />
+
+    <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": "スラ伝攻略Wiki | スライム伝説",
+          "url": "https://suraden.pages.dev/"
+        }
+    </script>
+
+    <script>if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");</script>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <div id="site-top"></div>
+
+    <main class="container">
+
+        <div id="site-category"></div>
+
+        <div class="content-body">
+            <article class="article-body">
+                <header class="entry-header">
+                    <h1 class="entry-title">重要なお知らせ</h1>
+                </header>
+                <p>
+                    このサイトは管理者が気分次第で更新します。<br />
+                    更新が遅いし、情報が古い可能性もあるし、まずまず情報量が少ないです。許してください。<br />
+                    <br />
+                    なんかサイト内でおかしなことがあったら、コメント欄や掲示板で教えてください。<br />
+                    <br />
+                    X(旧Twitter)で、#スライム伝説　で検索すれば割といろいろ出るので、根気強くお望みの情報をお探しください。<br />
+                    <br />
+                    メインの情報は割と昔のポストが現役だったりします。<br />
+                    アリーナや宇宙侵攻は、割と環境変動が激しいので、最近の情報を探しましょう。<br />
+                </p>
+            </article>
+
+            <!-- 2. クーポンコード一覧 -->
+            <section id="sec-coupon" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">有効なクーポンコード</h2>
+                    <span class="section-note">サンプル表示</span>
+                </div>
+                <div class="list-box">
+                    <div class="coupon-row">
+                        <div class="coupon-info">
+                            <code class="coupon-code">WELCOME</code>
+                            <p class="coupon-reward">報酬：ジェム ×5,000</p>
+                        </div>
+                        <button class="copy-btn" data-code="WELCOME">コピー</button>
+                    </div>
+
+                    <div class="coupon-row">
+                        <div class="coupon-info">
+                            <code class="coupon-code">URBACK</code>
+                            <p class="coupon-reward">報酬：ジェム ×10,000</p>
+                        </div>
+                        <button class="copy-btn" data-code="URBACK">コピー</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 便利ツール -->
+            <section id="sec-tools" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">便利ツール</h2>
+                </div>
+                <div class="list-box">
+                    <a href="articles/tools/astrology_rush.html" class="tool-row">
+                        <div class="tool-body">
+                            <h3 class="tool-title">占星術ラッシュ最大観測回数計算機</h3>
+                            <p class="tool-desc">占星術ラッシュで、今ある水晶玉であとどんくらい引けるかな～って気になったときに使えるやつです。</p>
+                        </div>
+                        <span class="row-arrow">→</span>
+                    </a>
+                    <a href="articles/tools/promotion_optimizer.html" class="tool-row">
+                        <div class="tool-body">
+                            <h3 class="tool-title">スライム昇級最適化ツール</h3>
+                            <p class="tool-desc">スライムの昇級効率を最適化するためのツールです。</p>
+                        </div>
+                        <span class="row-arrow">→</span>
+                    </a>
+                    <a href="articles/tools/ring_optimizer.html" class="tool-row">
+                        <div class="tool-body">
+                            <h3 class="tool-title">指輪オプション最適化ツール</h3>
+                            <p class="tool-desc">指輪のオプションを最適化してぇなーって時に使えるやつです。</p>
+                        </div>
+                        <span class="row-arrow">→</span>
+                    </a>
+                    <a href="articles/tools/astrology_optimizer.html" class="tool-row">
+                        <div class="tool-body">
+                            <h3 class="tool-title">占星術最適化ツール</h3>
+                            <p class="tool-desc">占星術の効率を最適化するためのツールです。</p>
+                        </div>
+                        <span class="row-arrow">→</span>
+                    </a>
+                </div>
+            </section>
+
+            <section class="section" id="sec-comments">
+                <div class="section-header">
+                    <h2 class="section-title">コメント・情報提供</h2>
+                    <span id="commentCount" class="section-note">読み込み中...</span>
+                </div>
+
+                <!-- 投稿フォーム -->
+                <form id="commentForm" class="comment-form">
+                    <input type="text" id="commentAuthor" placeholder="名前（省略可：名無しのスライム）" maxlength="20" />
+                    <textarea id="commentBody" rows="3" placeholder="コメントを入力（300文字まで）" maxlength="300" required></textarea>
+                    <div class="comment-form-footer">
+                        <span id="commentError" class="comment-error"></span>
+                        <button type="submit" id="commentSubmitBtn" class="copy-btn">投稿する</button>
+                    </div>
+                </form>
+
+                <!-- コメント一覧が表示される箱 -->
+                <div id="commentList" class="list-box"></div>
+            </section>
+
+            <!-- 4. 代表的な記事一覧 -->
+            <section id="sec-articles" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">おすすめ記事</h2>
+                </div>
+                <!-- ★中身を空にしておく（JSが自動で入れます） -->
+                <div class="list-box" id="articleList"></div>
+            </section>
+        </div>
+
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/articles_data.js"></script>
+    <script src="assets/js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>記事のタイトル | スラ伝攻略Wiki</title>
+    <meta name="description" content="この記事の概要を100文字程度で書きます。">
+    <script>if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");</script>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+
+    <div id="site-top"></div>
+
+    <!-- メインコンテンツ -->
+    <main class="container">
+
+        <!-- 1. カテゴリグリッド -->
+        <div id="site-category"></div>
+
+        <div class="content-body">
+
+            <!-- パンくずリスト -->
+            <nav class="breadcrumb" aria-label="パンくずリスト">
+                <a href="../../index.html">ホーム</a>
+                <span>›</span>
+                <a href="#">カテゴリ名</a>
+                <span>›</span>
+                <span>現在の記事</span>
+            </nav>
+
+            <!-- 記事本体 -->
+            <article class="article-body">
+                <header class="entry-header">
+                    <div class="entry-meta">
+                        <div class="article-tags">
+                            <span class="article-tag">カテゴリ</span>
+                        </div>
+                        <time class="article-date">更新：2026/12/20</time>
+                    </div>
+                    <h1 class="entry-title">ここに記事の大見出し（タイトル）が入ります</h1>
+                </header>
+
+                <p>
+                    ここに記事の導入文を書きます。この記事では〇〇について詳しく解説します。
+                </p>
+
+                <!-- この記事のポイント -->
+                <div class="note-box">
+                    <p class="note-title">この記事のポイント</p>
+                    <ul>
+                        <li>一番大事な結論や要約を箇条書きで書きます</li>
+                        <li>スマホでパッと結論が分かると読みやすいです</li>
+                    </ul>
+                </div>
+
+                <!-- ★追加1：ページ内移動できる目次 -->
+                <nav id="toc" class="toc-box" aria-label="目次">
+                    <p class="toc-title">目次</p>
+                    <ol class="toc-list">
+                        <li><a href="#sec1">1. 大項目の見出し</a></li>
+                        <li><a href="#sec2">2. データ比較表</a></li>
+                        <li><a href="#sec3">3. まとめと次のステップ</a></li>
+                    </ol>
+                </nav>
+
+                <!-- セクション1（h2に id="sec1" を付ける） -->
+                <h2 id="sec1">1. 大項目の見出し</h2>
+                <p>
+                    本文を書きます。スマホで読むことを意識して、2〜3文ごとに改行（新しいpタグ）すると読みやすくなります。
+                </p>
+
+                <h3>小見出しのサンプル</h3>
+                <p>
+                    細かい補足や具体的な手順などを書きます。
+                </p>
+
+                <!-- ★追加3：任意で差し込める関連記事リンク（必要な場所へコピペ） -->
+                <div class="inline-related">
+                    <span class="inline-related-label">関連記事</span>
+                    <a href="bird-build.html" class="inline-related-link">鳥ビルド・昆虫ビルドの組み方と移行タイミング解説 →</a>
+                </div>
+
+                <!-- ★追加2：目次に戻るリンク -->
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
+                </div>
+
+                <!-- セクション2 -->
+                <h2 id="sec2">2. データ比較表</h2>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ランク</th>
+                                <th>スライム名</th>
+                                <th>特徴・評価</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>SS</td>
+                                <td>〇〇〇〇</td>
+                                <td>スキル倍率が非常に高く主力になる</td>
+                            </tr>
+                            <tr>
+                                <td>S</td>
+                                <td>△△△△</td>
+                                <td>序盤から使いやすく入手しやすい</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ★画像サンプル：必要なパターンをコピペして使用 -->
+                <!-- パターンA：シンプルな画像1枚（横長画像など） -->
+                <img src="../../assets/image/sample.png" alt="画像の説明を記入" loading="lazy">
+
+                <!-- パターンB：キャプション（説明文）付き ＋ 縦長スクショのサイズ制限 -->
+                <!-- ※縦長スクショは class="img-portrait" を付けるとPCでも巨大化しません -->
+                <figure class="article-figure">
+                    <img src="../../assets/image/sample_portrait.png" alt="編成画面の例" class="img-portrait" loading="lazy">
+                    <figcaption class="article-caption">▲ キャプション（例：実際の編成画面）</figcaption>
+                </figure>
+
+                <!-- パターンC：画像を2枚横に並べる（比較・スクショ2枚用） -->
+                <div class="img-grid-2">
+                    <figure class="article-figure">
+                        <img src="../../assets/image/sample1.png" alt="比較画像1" loading="lazy">
+                        <figcaption class="article-caption">パターン1</figcaption>
+                    </figure>
+                    <figure class="article-figure">
+                        <img src="../../assets/image/sample2.png" alt="比較画像2" loading="lazy">
+                        <figcaption class="article-caption">パターン2</figcaption>
+                    </figure>
+                </div>
+
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
+                </div>
+
+                <!-- セクション3 -->
+                <h2 id="sec3">3. まとめと次のステップ</h2>
+                <p>
+                    記事のまとめ文章を書きます。
+                </p>
+
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
+                </div>
+
+                <!-- 記事下の戻るボタン -->
+                <div class="article-footer-nav">
+                    <a href="../../index.html" class="back-btn">← トップページへ戻る</a>
+                </div>
+            </article>
+
+            <section class="section" id="sec-comments">
+                <div class="section-header">
+                    <h2 class="section-title">コメント・情報提供</h2>
+                    <span id="commentCount" class="section-note">読み込み中...</span>
+                </div>
+
+                <!-- 投稿フォーム -->
+                <form id="commentForm" class="comment-form">
+                    <input type="text" id="commentAuthor" placeholder="名前（省略可：名無しのスライム）" maxlength="20" />
+                    <textarea id="commentBody" rows="3" placeholder="コメントを入力（300文字まで）" maxlength="300" required></textarea>
+                    <div class="comment-form-footer">
+                        <span id="commentError" class="comment-error"></span>
+                        <button type="submit" id="commentSubmitBtn" class="copy-btn">投稿する</button>
+                    </div>
+                </form>
+
+                <!-- コメント一覧が表示される箱 -->
+                <div id="commentList" class="list-box"></div>
+            </section>
+
+            <!-- ★追加4：どの記事の最下部にも並べる「おすすめ記事」 -->
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">おすすめ記事</h2>
+                </div>
+                <!-- ★id="recommendedList" を付けて中身を空にする -->
+                <div class="list-box" id="recommendedList"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="../../assets/js/components.js"></script>
+    <script src="../../assets/js/articles_data.js"></script>
+    <script src="../../assets/js/script.js"></script>
+</body>
+</html>
