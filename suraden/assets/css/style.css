@@ -661,6 +661,17 @@ a {
     white-space: nowrap;
 }
 
+    /* 説明文などが多い表用（左列は折り返さず、右列を画面幅に合わせて折り返す） */
+    .data-table.wrap-table {
+        white-space: normal;
+    }
+
+        .data-table.wrap-table td:first-child,
+        .data-table.wrap-table th:first-child {
+            white-space: nowrap;
+            width: 1%;
+        }
+
     .data-table th,
     .data-table td {
         padding: 8px 10px;
