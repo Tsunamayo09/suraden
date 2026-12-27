@@ -45,6 +45,7 @@ body {
     color: var(--text-main);
     line-height: 1.55;
     font-size: 14px;
+    padding-top: 54px; /* 固定ヘッダー分の高さを最初から確保 */
 }
 
 a {
@@ -56,10 +57,11 @@ a {
     display: none !important;
 }
 
-/* ヘッダー（そのまま維持） */
 .header {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    width: 100%;
     z-index: 50;
     background-color: var(--bg-surface);
     border-bottom: 1px solid var(--border-color);
@@ -545,6 +547,55 @@ a {
     margin: 10px 0 14px;
 }
 
+/* 画像キャプション・縦長スクショ・2枚並び用 */
+.article-figure {
+    margin: 12px 0 16px;
+    text-align: center;
+}
+
+    .article-figure img {
+        display: block;
+        margin: 0 auto;
+    }
+
+.article-caption {
+    font-size: 0.76rem;
+    color: var(--text-sub);
+    margin-top: 6px;
+    line-height: 1.4;
+}
+
+/* 縦長スマホスクショ用（PCで画面いっぱいに巨大化するのを防ぐ） */
+.img-portrait {
+    max-width: 320px !important;
+    width: 100%;
+}
+
+/* 画像2枚横並び（スマホでも横2列） */
+.img-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 520px; /* ← ここで2枚全体の横幅を抑えてコンパクトにします */
+    margin: 12px auto 16px;
+}
+
+    .img-grid-2 > * {
+        min-width: 0; /* 大きな画像がグリッド幅を突き破るのを防ぐ */
+    }
+
+    .img-grid-2 .article-figure {
+        margin: 0;
+    }
+
+    .img-grid-2 img {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        margin: 0;
+        display: block;
+    }
+
 /* 記事内の見出し h2 / h3 */
 .article-body h2 {
     font-size: 1rem;
@@ -690,13 +741,14 @@ a {
         display: block;
         padding: 5px 4px;
         font-size: 0.84rem;
+        text-decoration: underline;
+        text-underline-offset: 3px; /* 文字とアンダーバーの隙間 */
         transition: transform 0.12s ease;
     }
 
-        .toc-list a:hover {
-            text-decoration: underline;
-            text-underline-offset: 3px; /* 文字とアンダーバーの隙間 */
-            transform: translateY(1.5px); /* 若干下に沈む */
+        .toc-list a:hover,
+        .toc-list a:active {
+            transform: translateY(1.5px); /* ホバー・タップ時に若干下に沈む */
         }
 
 /* セクション末尾の「↑ 目次へ戻る」 */
