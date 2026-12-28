@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>占星術ラッシュ最大観測回数計算機 | スラ伝攻略Wiki</title>
+    <title>【スライム伝説】占星術ラッシュ最大観測回数計算機 | スラ伝攻略Wiki</title>
     <meta name="description" content="占星術ラッシュで最大観測回数を計算するためのツールです。">
     <script>if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");</script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body>
@@ -36,8 +37,29 @@
                         <span class="article-tag">ツール</span>
                         <time class="article-date">更新：2026/12/20</time>
                     </div>
-                    <h1 class="entry-title">占星術ラッシュ最大観測回数計算機</h1>
+                    <h1 class="entry-title">【スライム伝説】占星術ラッシュ最大観測回数計算機</h1>
                 </header>
+
+                <div class="article-nav">
+                    <a href="tools_top.html" class="back-btn">← ツール一覧へ戻る</a>
+                </div>
+
+                <nav id="toc" class="toc-box" aria-label="目次">
+                    <p class="toc-title">目次</p>
+                    <ol class="toc-list">
+                        <li><a href="#sec1"> 使用方法</a></li>
+                        <li><a href="#sec2"> 占星術ラッシュ最大観測回数計算機</a></li>
+                        <li><a href="#sec3"> ラウンド5での計算式</a></li>
+                        <li><a href="#sec4"> ラウンド1～4の計算に用いた表</a></li>
+                    </ol>
+                </nav>
+
+                <h2 id="sec1"> 使用方法</h2>
+                <p>現在地がラウンド1～4かラウンド5(ラウンド4終了後)かを選ぶ</p>
+                <p>ラウンド1～4の場合、現在の所持数と累計消費数を入力</p>
+                <p>ラウンド5の場合、現在の所持数とミッションの進行度(0～24)を入力</p>
+
+                <h2 id="sec2"> 占星術ラッシュ最大観測回数計算機</h2>
 
                 <div class="calc-box">
                     <div class="calc-field">
@@ -94,6 +116,68 @@
                             <div id="calcNextReward" class="calc-next-note">次の報酬まで：あと 3 個</div>
                         </div>
                     </div>
+                </div>
+
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
+                </div>
+
+                <h2 id="sec3">ラウンド5での計算式</h2>
+                <p>\( X = n+10[(n-25)/15+1] \)</p>
+                <p>[]内は切り捨て(ガウス記号、床関数、INT)</p>
+                <p>Xは結果、nは最初に持っていた水晶玉の数</p>
+
+                <h2 id="sec4">ラウンド1～4の計算に用いた表</h2>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>必要数</th>
+                                <th>報酬</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><th>3</th><td>1</td></tr>
+                            <tr><th>6</th><td>1</td></tr>
+                            <tr><th>9</th><td>1</td></tr>
+                            <tr><th>12</th><td>1</td></tr>
+                            <tr><th>15</th><td>2</td></tr>
+                            <tr><th>18</th><td>2</td></tr>
+                            <tr><th>20</th><td>2</td></tr>
+                            <tr><td></td><td>10</td></tr>
+
+                            <tr><th>25</th><td>2</td></tr>
+                            <tr><th>30</th><td>2</td></tr>
+                            <tr><th>35</th><td>2</td></tr>
+                            <tr><th>40</th><td>2</td></tr>
+                            <tr><th>45</th><td>3</td></tr>
+                            <tr><th>50</th><td>3</td></tr>
+                            <tr><th>55</th><td>3</td></tr>
+                            <tr><td></td><td>20</td></tr>
+
+                            <tr><th>67</th><td>5</td></tr>
+                            <tr><th>79</th><td>5</td></tr>
+                            <tr><th>91</th><td>5</td></tr>
+                            <tr><th>103</th><td>5</td></tr>
+                            <tr><th>115</th><td>10</td></tr>
+                            <tr><th>127</th><td>10</td></tr>
+                            <tr><th>139</th><td>10</td></tr>
+                            <tr><td></td><td>50</td></tr>
+
+                            <tr><th>180</th><td>15</td></tr>
+                            <tr><th>221</th><td>15</td></tr>
+                            <tr><th>262</th><td>15</td></tr>
+                            <tr><th>303</th><td>15</td></tr>
+                            <tr><th>344</th><td>15</td></tr>
+                            <tr><th>385</th><td>15</td></tr>
+                            <tr><th>426</th><td>15</td></tr>
+                            <tr><td></td><td>100</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="back-to-toc">
+                    <a href="#toc">↑ 目次へ戻る</a>
                 </div>
 
                 <div class="article-footer-nav">

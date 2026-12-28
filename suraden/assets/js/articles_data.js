@@ -7,25 +7,25 @@ window.ALL_ARTICLES = [
         url: "articles/main/formation_list.html",
         featured: true,   // トップの「代表的な記事」に出す
         recommend: true,  // 各記事下の「おすすめ記事」に出す
-        sidebar: true     // サイドメニューに出す
+        sidebar: false     // サイドメニューに出す
     },
     {
         title: "アリーナ",
         tags: ["アリーナ"],
         date: "2026/12/20",
         url: "articles/arena/arena_top.html",
-        featured: true,
-        recommend: true,
-        sidebar: true
+        featured: false,
+        recommend: false,
+        sidebar: false
     },
     {
         title: "宇宙侵攻",
         tags: ["宇宙侵攻"],
         date: "2026/12/20",
         url: "articles/space_invasion/space_invasion_top.html",
-        featured: true,
-        recommend: true,
-        sidebar: true
+        featured: false,
+        recommend: false,
+        sidebar: false
     },
     {
         title: "便利ツール一覧",
@@ -59,8 +59,8 @@ window.ALL_ARTICLES = [
         tags: ["ツール", "指輪"],
         date: "2026/12/20",
         url: "articles/tools/ring_optimizer.html",
-        featured: false,
-        recommend: false,
+        featured: true,
+        recommend: true,
         sidebar: false
     },
     {
@@ -79,7 +79,7 @@ window.ALL_ARTICLES = [
         url: "articles/tools/gacha_calc.html",
         featured: false,
         recommend: false,
-        sidebar: false
+        sidebar: true
     },
     {
         title: "占星術最適化ツール",
