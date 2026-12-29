@@ -28,7 +28,7 @@
       <!-- 固定ヘッダー -->
       <header class="header">
         <div class="header-inner">
-          <a href="${homeHref}" class="logo">スラ伝攻略Wiki</a>
+          <a href="${homeHref}" class="logo">スラ伝攻略ラボ</a>
 
           <button id="openSearchBtn" class="header-search-btn" aria-label="記事を検索">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
